@@ -259,7 +259,7 @@
       <!-- ── Variant 5: Circular categories — one flex row with a clear gap ── -->
     <div
   v-else-if="effectiveVariant === 'radial'"
-  class="scrollbar-hide mx-auto my-2 flex w-full max-w-[980px] snap-x gap-5 overflow-x-auto py-2 pt-4 sm:justify-center sm:gap-7"
+  class="scrollbar-hide mx-auto my-2 flex w-full max-w-245 snap-x gap-5 overflow-x-auto py-2 pt-4 sm:justify-center sm:gap-7"
 >
   <NuxtLink
     v-for="item in radialItems"

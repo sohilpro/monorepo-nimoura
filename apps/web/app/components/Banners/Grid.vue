@@ -22,7 +22,7 @@ const CONFIG: Record<
   GridLayout,
   { cols: string; aspect: string; count: number; max: number; sizes: string }
 > = {
-  single: { cols: 'grid-cols-1', aspect: 'aspect-[16/7] sm:aspect-[21/8] lg:aspect-[3.5/1]', count: 1, max: 1, sizes: '100vw lg:1280px' },
+  single: { cols: 'grid-cols-1', aspect: 'aspect-[4/3] sm:aspect-[2/1] lg:aspect-[3/1]', count: 1, max: 1, sizes: '100vw lg:1280px' },
   'grid-2': { cols: 'grid-cols-1 sm:grid-cols-2', aspect: 'aspect-[16/9] sm:aspect-[16/8]', count: 2, max: 24, sizes: '100vw sm:50vw lg:640px' },
   'grid-3': { cols: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3', aspect: 'aspect-[4/3]', count: 3, max: 24, sizes: '100vw sm:50vw lg:427px' },
   'grid-4': { cols: 'grid-cols-2 lg:grid-cols-4', aspect: 'aspect-[4/3]', count: 4, max: 24, sizes: '50vw lg:320px' },

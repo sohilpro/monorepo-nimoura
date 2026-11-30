@@ -30,14 +30,15 @@ jobs:
           username: root
           key: ${{ secrets.SERVER_SSH_KEY }}
           port: 9011
-          command_timeout: 20m
+          command_timeout: 30m
+          timeout: 30m
           script: |
             set -e
             cd /opt/monorepo-nimoura
             find apps/api/scripts apps/api/src -name '*.ts' -exec sed -i 's/migrationsRun:[[:space:]]*true/migrationsRun: false/g' {} +
             DOCKER_BUILDKIT=0 docker build -f docker/api.Dockerfile -t local/nimoura-api:latest .
-            DOCKER_BUILDKIT=0 docker build -f docker/admin.Dockerfile -t local/nimoura-admin:latest .
-            DOCKER_BUILDKIT=0 docker build -f docker/web.Dockerfile -t local/nimoura-web:latest .
+            DOCKER_BUILDKIT=0 docker build --progress=plain -f docker/admin.Dockerfile -t local/nimoura-admin:latest .
+            DOCKER_BUILDKIT=0 docker build --progress=plain -f docker/web.Dockerfile -t local/nimoura-web:latest .
             docker compose -f docker-compose.prod.yml up -d api admin web
             docker compose -f docker-compose.prod.yml restart nginx
             docker image prune -f

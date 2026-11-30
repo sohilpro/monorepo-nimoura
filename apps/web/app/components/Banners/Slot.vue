@@ -21,8 +21,8 @@ const props = withDefaults(
     autoplay: 4500,
     contained: true,
     spacingClass: "mt-3 sm:mt-6",
-    // 🟢 مقدار پیش‌فرض استاندارد و متناسب
-    heightClass: "aspect-[16/7] sm:aspect-[21/8] lg:aspect-[3/1]",
+    // 🟢 نسبت استاندارد: موبایل بلندتر، تبلت متعادل، دسکتاپ عریض
+    heightClass: "aspect-[4/3] sm:aspect-[2/1] lg:aspect-[3/1]",
   },
 );
 

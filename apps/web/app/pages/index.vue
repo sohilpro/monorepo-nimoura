@@ -4,7 +4,7 @@
     <BannersSlot
       position-key="hero-home"
       layout="carousel"
-      height-class="aspect-[16/7] sm:aspect-[21/8] lg:aspect-[3/1]"
+      height-class="aspect-[4/3] sm:aspect-[2/1] lg:aspect-[3/1]"
       spacing-class="mt-3 sm:mt-5"
     />
 

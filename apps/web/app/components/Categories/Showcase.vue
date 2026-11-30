@@ -98,29 +98,18 @@
         </div>
       </div>
 
-      <!-- Radial Skeleton -->
+      <!-- Circle Skeleton — single flex row -->
       <div
         v-else-if="effectiveVariant === 'radial'"
-        class="showcase-radial relative mx-auto my-4 aspect-square w-full max-w-[620px]"
+        class="scrollbar-hide mx-auto my-4 flex w-full max-w-[980px] snap-x gap-5 overflow-x-auto px-1 sm:justify-center sm:gap-7"
       >
-        <Skeleton
-          width="8rem"
-          height="8rem"
-          shape="circle"
-          class="!absolute !left-1/2 !top-1/2 !-translate-x-1/2 !-translate-y-1/2"
-        />
         <div
-          v-for="n in Math.max(effectiveLimit - 1, 0)"
+          v-for="n in Math.max(effectiveLimit, 1)"
           :key="`sk-radial-${n}`"
-          class="absolute left-1/2 top-1/2 size-0"
-          :style="ringPosition(n - 1, Math.max(effectiveLimit - 1, 1))"
+          class="flex w-24 shrink-0 snap-start flex-col items-center gap-2 sm:w-28"
         >
-          <Skeleton
-            width="4.5rem"
-            height="4.5rem"
-            shape="circle"
-            class="!absolute !-translate-x-1/2 !-translate-y-1/2"
-          />
+          <Skeleton width="5rem" height="5rem" shape="circle" />
+          <Skeleton width="70%" height="0.75rem" class="!rounded-full" />
         </div>
       </div>
 
@@ -267,69 +256,44 @@
         </NuxtLink>
       </div>
 
-      <!-- ── Variant 5: Radial showcase (center + ring) ── -->
-      <div
-        v-else-if="effectiveVariant === 'radial'"
-        class="showcase-radial relative mx-auto my-2 aspect-square w-full max-w-[620px]"
-      >
-        <!-- مرکز دایره -->
-        <NuxtLink
-          v-if="configuredCenter"
-          :to="configuredCenter.to"
-          class="group absolute left-1/2 top-1/2 z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1.5"
-        >
-          <span
-            class="relative block size-24 rounded-full bg-white p-1.5 shadow-[0_10px_35px_rgba(59,47,69,0.18)] ring-2 ring-nimoura-primary/70 transition-transform duration-300 group-hover:scale-105 sm:size-32"
-          >
-            <span class="block size-full overflow-hidden rounded-full">
-              <img
-                :src="formatImageUrl(configuredCenter.image)"
-                :alt="configuredCenter.name"
-                class="size-full object-cover"
-                loading="lazy"
-              />
-            </span>
-          </span>
-          <span
-            class="max-w-[110px] text-center font-modam text-xs font-bold text-nimoura-velvet sm:text-sm"
-          >
-            {{ configuredCenter.name }}
-          </span>
-          <span
-            v-if="configuredCenter.badge"
-            class="rounded-full bg-nimoura-primary/10 px-2 py-0.5 text-[10px] font-medium text-nimoura-primary"
-          >
-            {{ configuredCenter.badge }}
-          </span>
-        </NuxtLink>
+      <!-- ── Variant 5: Circular categories — one flex row with a clear gap ── -->
+    <div
+  v-else-if="effectiveVariant === 'radial'"
+  class="scrollbar-hide mx-auto my-2 flex w-full max-w-[980px] snap-x gap-5 overflow-x-auto py-2 pt-4 sm:justify-center sm:gap-7"
+>
+  <NuxtLink
+    v-for="item in radialItems"
+    :key="item.id"
+    :to="item.to"
+    class="group flex w-24 shrink-0 snap-start flex-col items-center gap-1.5 text-center sm:w-28"
+  >
+    <span
+      class="block size-16 shrink-0 rounded-full bg-white p-1 shadow-md ring-2 ring-nimoura-text-200 transition-all duration-300 group-hover:-translate-y-1 group-hover:ring-nimoura-primary sm:size-20"
+    >
+      <span class="block size-full overflow-hidden rounded-full">
+        <img
+          :src="formatImageUrl(item.image)"
+          :alt="item.name"
+          class="size-full object-cover transition-transform duration-500 group-hover:scale-110"
+          loading="lazy"
+        />
+      </span>
+    </span>
 
-        <!-- حلقهٔ اطراف -->
-        <NuxtLink
-          v-for="(item, i) in resolvedList"
-          :key="item.id"
-          :to="item.to"
-          class="group absolute left-1/2 top-1/2 flex size-0 flex-col items-center"
-          :style="ringPosition(i, resolvedList.length)"
-        >
-          <span
-            class="block size-16 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white p-1 shadow-md ring-2 ring-nimoura-text-200 transition-all duration-300 group-hover:-translate-y-[calc(50%+4px)] group-hover:ring-nimoura-primary sm:size-20"
-          >
-            <span class="block size-full overflow-hidden rounded-full">
-              <img
-                :src="formatImageUrl(item.image)"
-                :alt="item.name"
-                class="size-full object-cover transition-transform duration-500 group-hover:scale-110"
-                loading="lazy"
-              />
-            </span>
-          </span>
-          <span
-            class="mt-1 w-24 -translate-x-1/2 text-center font-vazir text-[11px] font-semibold text-nimoura-text-700 group-hover:text-nimoura-primary"
-          >
-            {{ item.name }}
-          </span>
-        </NuxtLink>
-      </div>
+    <span
+      class="line-clamp-2 w-full font-vazir text-[11px] font-semibold text-nimoura-text-700 transition-colors group-hover:text-nimoura-primary sm:text-xs"
+    >
+      {{ item.name }}
+    </span>
+
+    <span
+      v-if="item.badge"
+      class="rounded-full bg-nimoura-primary/10 px-2 py-0.5 text-[10px] font-medium text-nimoura-primary"
+    >
+      {{ item.badge }}
+    </span>
+  </NuxtLink>
+</div>
 
       <!-- ── Variant 4: Hero Feature Cards (3 large showcase banners) ── -->
       <div
@@ -520,12 +484,13 @@ const ringItems = computed(() =>
   (configuredItems.value ?? []).filter((item: any) => item.role !== 'center'),
 );
 
-function ringPosition(index: number, total: number) {
-  const angle = (360 / Math.max(total, 1)) * index - 90;
-  return {
-    transform: `rotate(${angle}deg) translateX(var(--showcase-ring-radius)) rotate(${-angle}deg)`,
-  };
-}
+// در واریانت دایرهای همه آیتمها (شامل آیتم مرکز تنظیمشده) در یک ردیف flex قرار میگیرند
+const radialItems = computed(() => {
+  if (!configuredItems.value) return resolvedList.value;
+  return configuredCenter.value
+    ? [configuredCenter.value, ...ringItems.value]
+    : ringItems.value;
+});
 
 const loading = computed(() => {
   if (props.items && props.items.length > 0) return false;
@@ -652,15 +617,3 @@ const resolvedList = computed(() => {
 });
 </script>
 
-
-<style scoped>
-.showcase-radial {
-  --showcase-ring-radius: clamp(76px, 27vw, 220px);
-}
-
-@media (min-width: 640px) {
-  .showcase-radial {
-    --showcase-ring-radius: clamp(150px, 30vw, 240px);
-  }
-}
-</style>

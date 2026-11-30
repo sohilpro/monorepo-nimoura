@@ -284,6 +284,7 @@ const authorsList = computed(() => {
                 <img
                   v-if="p.thumbnailImage || p.images?.[0]?.url"
                   :src="p.thumbnailImage || p.images?.[0]?.url"
+                  :alt="filenameFromUrl(p.thumbnailImage || p.images?.[0]?.url) || p.title"
                   class="h-8 w-8 rounded-md object-cover border"
                 />
                 <div>

@@ -167,7 +167,13 @@ export function useReferral() {
         method: 'POST',
         body: { code, subtotal },
       });
-      return { valid: true, data: res?.data || res };
+      const data: any = res?.data || res;
+
+      // بکند کد معرف خود کاربر را بدون خطا رد میکند؛ فرانت هم به آرامی آنرا پاک میکند
+      if (data?.valid === false) {
+        return { valid: false, reason: String(data?.reason || 'INVALID'), data };
+      }
+      return { valid: true, data };
     } catch (e: any) {
       return {
         valid: false,

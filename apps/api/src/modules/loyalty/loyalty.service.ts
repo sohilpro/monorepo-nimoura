@@ -938,8 +938,15 @@ export class LoyaltyService {
     if (!referrer) {
       throw new BadRequestException('کد معرف نامعتبر است');
     }
+    // کد معرف خود کاربر نه خطا است نه تخفیف؛ آنرا به آرامی نادیده میگیریم
+    // (همان رفتاری که registerReferral هنگام ثبت نام با کد خود کاربر دارد)
     if (referrer.id === userId) {
-      throw new BadRequestException('نمی‌توانید از کد معرف خودتان استفاده کنید');
+      return {
+        valid: false,
+        discount: 0,
+        reason: 'SELF_CODE' as const,
+        code: cleanCode,
+      };
     }
 
     const minOrder = Number(settings.referralMinOrder);

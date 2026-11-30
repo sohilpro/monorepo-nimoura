@@ -7,8 +7,8 @@ import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { extname } from 'path';
-import { randomUUID } from 'crypto';
 import { Media } from './entities/media.entity';
+import { resolveUploadFileName } from './utils/upload-file-name';
 import { FtpService } from './ftp.service';
 import { ImageOptimizerService } from './image-optimizer.service';
 import {
@@ -66,7 +66,13 @@ export class MediaService {
     }
 
     const remoteDir = MEDIA_OWNER_TYPE_TO_FTP_DIR[options.ownerType];
-    const fileName = `${randomUUID()}${extension}`;
+    // مسیر FTP روی دیسک محلی قابل بررسی نیست؛ برخورد نام در این مسیر بعید است
+    const fileName = resolveUploadFileName({
+      ownerType: options.ownerType,
+      originalName: file.originalname,
+      extension,
+      fileExists: () => false,
+    });
 
     const ftpPath = await this.ftpService.uploadBuffer(
       buffer,

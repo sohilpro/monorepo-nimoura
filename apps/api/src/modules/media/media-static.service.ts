@@ -7,7 +7,6 @@ import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { extname, join } from 'path';
-import { randomUUID } from 'crypto';
 import { promises as fs, existsSync } from 'fs';
 import { Media } from './entities/media.entity';
 import { ImageOptimizerService } from './image-optimizer.service';
@@ -21,6 +20,7 @@ import {
 } from './enums/media-owner-type.enum';
 import { MediaQueryDto } from './dtos/media-query.dto';
 import { UpdateMediaDto } from './dtos/update-media.dto';
+import { resolveUploadFileName } from './utils/upload-file-name';
 import { getErrorCode } from 'src/common/utils/error.helper';
 
 interface UploadOptions {
@@ -183,13 +183,21 @@ export class MediaStaticService {
     // حذف uploads و اسلش‌های اضافی از ابتدای مسیر اینام
     const rawDir = MEDIA_OWNER_TYPE_TO_FTP_DIR[options.ownerType] || '';
     const subDir = rawDir.replace(/^\/?(uploads\/?)?/i, '').replace(/\/+$/, '');
-    const fileName = `${randomUUID()}${extension}`;
 
     // مسیر روی دیسک: uploads/products/thumbnails
     const targetFolder = subDir
       ? join(this.rootUploadDir, subDir)
       : this.rootUploadDir;
     await fs.mkdir(targetFolder, { recursive: true });
+
+    // عکسهای محصول نام واقعی آپلود شده را میگیرند و در صورت تکرار،
+    // عدد رندوم پنج رقمی به نام اضافه میشود. بقیه بخشها UUID میمانند.
+    const fileName = resolveUploadFileName({
+      ownerType: options.ownerType,
+      originalName: file.originalname,
+      extension,
+      fileExists: (name) => existsSync(join(targetFolder, name)),
+    });
 
     // مسیر ذخیره برای دیتابیس بدون کلمه uploads
     const localRelativePath = subDir
@@ -203,8 +211,12 @@ export class MediaStaticService {
       this.config.get<string>('BASE_URL') ||
       'https://vecaro.ir';
 
-    // اینجا دقیقا یک بار uploads اضافه می‌شود
-    const publicUrl = `${baseUrl}/uploads/${localRelativePath}`;
+    // نام فایل می‌تواند فارسی یا دارای فاصله باشد؛ هر بخش از مسیر encode میشود تا URL معتبر بماند
+    const encodedRelativePath = localRelativePath
+      .split('/')
+      .map((segment) => encodeURIComponent(segment))
+      .join('/');
+    const publicUrl = `${baseUrl}/uploads/${encodedRelativePath}`;
 
     const media = this.mediaRepo.create({
       ownerType: options.ownerType,

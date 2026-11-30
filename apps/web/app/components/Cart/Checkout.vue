@@ -1,3 +1,266 @@
+<template>
+  <section class="mx-auto w-full pb-32 pt-4 lg:pb-10 lg:pt-8">
+    <header class="mb-5">
+      <p class="mb-1 text-xs font-medium text-nimoura-primary">مرحله دوم از سه</p>
+      <h1 class="font-modam text-2xl font-black text-nimoura-velvet sm:text-3xl">
+        اطلاعات ارسال سفارش
+      </h1>
+      <p class="mt-1 text-xs text-nimoura-text-500 sm:text-sm">
+        آدرس تحویل و مشخصات گیرنده را مشخص کنید
+      </p>
+    </header>
+
+    <CartCheckoutStepper current="shipping" @navigate="goToStep" />
+
+    <div class="grid items-start gap-5 lg:grid-cols-[1fr_340px]">
+      <div class="space-y-5">
+        <!-- ══ آدرسها ══ -->
+        <div class="surface-card p-4 sm:p-5">
+          <div class="mb-4 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="flex size-9 items-center justify-center rounded-xl bg-nimoura-primary/10 text-nimoura-primary">
+                <i class="pi pi-map-marker text-sm" />
+              </span>
+              <h2 class="purchase-section-title">آدرس تحویل</h2>
+            </div>
+            <button type="button" class="btn-outline !px-3 !py-2 !text-xs" @click="showAddDialog = true">
+              <i class="pi pi-plus text-[10px]" />
+              آدرس جدید
+            </button>
+          </div>
+
+          <div v-if="loading" class="grid gap-3 sm:grid-cols-2">
+            <div v-for="n in 2" :key="`sk-addr-${n}`" class="rounded-xl border border-nimoura-text-100 p-4">
+              <Skeleton width="45%" height="0.9rem" border-radius="0.4rem" />
+              <div class="mt-3 space-y-2">
+                <Skeleton width="80%" height="0.75rem" border-radius="0.3rem" />
+                <Skeleton width="60%" height="0.75rem" border-radius="0.3rem" />
+              </div>
+            </div>
+          </div>
+
+          <div v-else-if="!addresses.length" class="rounded-xl border border-dashed border-nimoura-text-200 px-5 py-8 text-center">
+            <i class="pi pi-map-marker text-2xl text-nimoura-text-300" />
+            <p class="mt-2 text-sm font-semibold text-nimoura-text-700">هنوز آدرسی ثبت نکردهاید</p>
+            <p class="mt-1 text-xs text-nimoura-text-500">برای ادامه، یک آدرس جدید اضافه کنید.</p>
+            <button type="button" class="btn-outline mt-4 !text-xs" @click="showAddDialog = true">
+              + آدرس جدید
+            </button>
+          </div>
+
+          <div v-else class="grid gap-3 sm:grid-cols-2">
+            <label
+              v-for="address in addresses"
+              :key="address.id"
+              class="relative flex cursor-pointer gap-3 rounded-xl border p-3.5 transition-all"
+              :class="
+                checkout.addressId === address.id
+                  ? 'border-nimoura-primary bg-nimoura-primary/5 ring-1 ring-nimoura-primary/20'
+                  : 'border-nimoura-text-200 bg-white hover:border-nimoura-primary/40'
+              "
+            >
+              <input v-model="checkout.addressId" type="radio" :value="address.id" class="sr-only" />
+              <span
+                class="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border-2 transition"
+                :class="checkout.addressId === address.id ? 'border-nimoura-primary' : 'border-nimoura-text-300'"
+              >
+                <span v-if="checkout.addressId === address.id" class="size-2 rounded-full bg-nimoura-primary" />
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="flex items-center gap-2">
+                  <span class="text-sm font-bold text-nimoura-text-900">{{ address.title }}</span>
+                  <span class="text-[10px] text-nimoura-text-400">{{ address.state }} / {{ address.city }}</span>
+                </span>
+                <span class="mt-1.5 block line-clamp-2 text-xs leading-5 text-nimoura-text-600">
+                  {{ address.address }}
+                </span>
+                <span class="mt-1 block font-modam text-[11px] text-nimoura-text-400" dir="ltr">
+                  {{ address.postal_code }}
+                </span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <!-- ══ گیرنده ══ -->
+        <div class="surface-card p-4 sm:p-5">
+          <div class="mb-4 flex items-center gap-2.5">
+            <span class="flex size-9 items-center justify-center rounded-xl bg-nimoura-primary/10 text-nimoura-primary">
+              <i class="pi pi-user text-sm" />
+            </span>
+            <h2 class="purchase-section-title">اطلاعات گیرنده</h2>
+          </div>
+
+          <label class="mb-4 flex w-fit cursor-pointer items-center gap-2 text-xs text-nimoura-text-600">
+            <input v-model="isSelfRecipient" type="checkbox" class="size-4 accent-nimoura-primary" />
+            گیرنده خودم هستم
+          </label>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <label class="block">
+              <span class="field-label">نام</span>
+              <input v-model.trim="checkout.firstName" class="field-input" placeholder="نام گیرنده" />
+            </label>
+            <label class="block">
+              <span class="field-label">نام خانوادگی</span>
+              <input v-model.trim="checkout.lastName" class="field-input" placeholder="نام خانوادگی" />
+            </label>
+            <label class="block sm:col-span-2">
+              <span class="field-label">شماره تماس</span>
+              <input
+                v-model.trim="checkout.phone"
+                type="tel"
+                inputmode="numeric"
+                dir="ltr"
+                class="field-input text-left"
+                placeholder="09xxxxxxxxx"
+                maxlength="14"
+              />
+              <span v-if="phoneError" class="mt-1 block text-[11px] text-nimoura-error">{{ phoneError }}</span>
+            </label>
+            <label class="block sm:col-span-2">
+              <span class="field-label">توضیحات سفارش (اختیاری)</span>
+              <textarea v-model="checkout.note" rows="3" class="field-input resize-none" placeholder="مثلاً ساعت تحویل یا نکات ویژه..." />
+            </label>
+          </div>
+        </div>
+
+        <!-- ══ کد تخفیف / معرف ══ -->
+        <div class="surface-card p-4 sm:p-5">
+          <div class="mb-3 flex items-center gap-2.5">
+            <span class="flex size-9 items-center justify-center rounded-xl bg-nimoura-accent/30 text-nimoura-velvet">
+              <i class="pi pi-ticket text-sm" />
+            </span>
+            <h2 class="purchase-section-title">کد تخفیف یا معرف</h2>
+          </div>
+
+          <div v-if="checkout.referralCode" class="mb-3 flex items-center justify-between rounded-xl border border-nimoura-success/25 bg-nimoura-success/5 px-3.5 py-2.5">
+            <span class="flex items-center gap-2 text-xs font-semibold text-nimoura-success">
+              <i class="pi pi-check-circle text-sm" />
+              کد {{ checkout.referralCode }} اعمال شد
+              <span v-if="referralDiscount" class="font-modam">(- {{ numberFormat(referralDiscount) }} تومان)</span>
+            </span>
+            <button type="button" class="text-xs text-nimoura-text-400 hover:text-nimoura-error" @click="removeReferralCode">
+              <i class="pi pi-times" />
+            </button>
+          </div>
+
+          <div v-else class="flex flex-col gap-2 sm:flex-row">
+            <input
+              v-model.trim="inputReferralCode"
+              dir="ltr"
+              class="field-input flex-1 text-left uppercase"
+              placeholder="کد تخفیف یا کد معرف"
+              @keyup.enter="applyReferral"
+            />
+            <button type="button" class="btn-outline !py-3" :disabled="validatingReferral" @click="applyReferral">
+              <i v-if="validatingReferral" class="pi pi-spinner pi-spin text-xs" />
+              {{ validatingReferral ? 'در حال بررسی' : 'اعمال کد' }}
+            </button>
+          </div>
+
+          <p v-if="balanceAmount > 0" class="mt-3 rounded-xl bg-nimoura-base px-3.5 py-2.5 text-xs text-nimoura-text-600">
+            <i class="pi pi-gift ml-1 text-nimoura-primary" />
+            اعتبار باشگاه مشتریان شما:
+            <span class="font-modam font-bold text-nimoura-primary">{{ numberFormat(balanceAmount) }} تومان</span>
+            — هنگام تسویه بهصورت خودکار کسر میشود.
+          </p>
+        </div>
+      </div>
+
+      <!-- ══ خلاصه ══ -->
+      <aside class="surface-card sticky top-5 hidden overflow-hidden lg:block">
+        <div class="bg-gradient-to-br from-nimoura-velvet to-nimoura-primary px-5 py-5 text-white">
+          <p class="text-[11px] font-medium text-white/70">خلاصه سفارش</p>
+          <h2 class="mt-1 font-modam text-lg font-bold">{{ cart.totalCount.value }} کالا</h2>
+        </div>
+        <div class="p-5">
+          <div class="scrollbar-hide max-h-56 space-y-3 overflow-y-auto pl-1">
+            <div v-for="item in cart.items.value" :key="item.key" class="flex items-center gap-3">
+              <img
+                v-if="item.thumbnail"
+                :src="formatImageUrl(item.thumbnail)"
+                :alt="filenameFromUrl(item.thumbnail) || item.title"
+                class="size-11 shrink-0 rounded-lg object-cover"
+              />
+              <div class="min-w-0 flex-1">
+                <p class="line-clamp-1 text-xs font-semibold text-nimoura-text-800">{{ item.title }}</p>
+                <p v-if="item.variantLabel" class="mt-0.5 line-clamp-1 text-[11px] text-nimoura-text-400">
+                  <span
+                    v-if="item.variantColorHex"
+                    class="me-1 inline-block size-2 rounded-full align-middle ring-1 ring-black/10"
+                    :style="{ backgroundColor: item.variantColorHex }"
+                  />
+                  {{ item.variantLabel }}
+                </p>
+                <p class="mt-0.5 text-[11px] text-nimoura-text-400">{{ numberFormat(item.quantity) }} عدد</p>
+              </div>
+              <p class="font-modam text-xs font-bold text-nimoura-velvet">
+                {{ numberFormat((item.priceDiscount > 0 ? item.priceDiscount : item.price) * item.quantity) }}
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-4 space-y-2 border-t border-dashed border-nimoura-text-200 pt-4">
+            <div class="summary-line text-nimoura-text-600">
+              <span>جمع کالاها</span>
+              <span class="font-modam font-bold text-nimoura-text-800">{{ numberFormat(cart.totalPrice.value) }}</span>
+            </div>
+            <div v-if="referralDiscount" class="summary-line text-nimoura-success">
+              <span>تخفیف کد</span>
+              <span class="font-modam font-bold">- {{ numberFormat(referralDiscount) }}</span>
+            </div>
+            <div v-if="loyaltyDeduction > 0" class="summary-line text-nimoura-success">
+              <span>اعتبار باشگاه</span>
+              <span class="font-modam font-bold">- {{ numberFormat(loyaltyDeduction) }}</span>
+            </div>
+          </div>
+
+          <div class="mt-4 flex items-end justify-between border-t border-nimoura-text-100 pt-4">
+            <span class="text-sm font-semibold text-nimoura-text-700">مبلغ نهایی تقریبی</span>
+            <span class="font-modam text-lg font-black text-nimoura-velvet">
+              {{ numberFormat(Math.max(0, cart.totalPrice.value - referralDiscount - loyaltyDeduction)) }}
+              <span class="text-[10px] font-medium text-nimoura-text-500">تومان</span>
+            </span>
+          </div>
+
+          <button type="button" class="btn-primary mt-5 w-full" @click="goToPayment">
+            ادامه به پرداخت
+            <i class="pi pi-arrow-left text-xs" />
+          </button>
+          <p class="mt-3 text-center text-[11px] leading-4 text-nimoura-text-400">
+            با ادامه، اطلاعات ارسال شما ذخیره و در مرحله بعد سفارش ثبت میشود.
+          </p>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ══ CTA موبایل ══ -->
+    <div
+      class="fixed inset-x-0 bottom-0 z-60 border-t border-nimoura-text-100 bg-white/95 px-4 py-3 shadow-[0_-8px_24px_rgba(39,33,33,0.08)] backdrop-blur-lg lg:hidden"
+      :style="{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)' }"
+    >
+      <div class="flex items-center gap-3">
+        <div class="min-w-0 flex-1">
+          <p class="text-[10px] text-nimoura-text-500">مبلغ نهایی تقریبی</p>
+          <p class="font-modam text-sm font-black text-nimoura-velvet">
+            {{ numberFormat(Math.max(0, cart.totalPrice.value - referralDiscount - loyaltyDeduction)) }} تومان
+          </p>
+        </div>
+        <button type="button" class="btn-primary !px-5 !py-2.5" @click="goToPayment">
+          ادامه به پرداخت
+          <i class="pi pi-arrow-left text-xs" />
+        </button>
+      </div>
+    </div>
+
+    <ProfileAddressFormDialog
+      v-model:visible="showAddDialog"
+      @saved="onAddressSaved"
+    />
+  </section>
+</template>
+
 <script setup lang="ts">
 const toast = useAppToast();
 const router = useRouter();
@@ -7,15 +270,52 @@ const checkout = useCheckout();
 const { addresses, loading, fetchAddresses } = useAddresses();
 const auth = useAuth();
 const { balanceAmount, refresh: refreshLoyalty } = useLoyalty();
-const { validateCode } = useReferral();
+const { validateCode, info: referralInfo, fetchReferralInfo } = useReferral();
+const referralCookie = useCookie<string | null>('nimoura_ref');
+
 const showAddDialog = ref(false);
 const isSelfRecipient = ref(false);
-
 const inputReferralCode = ref('');
 const referralDiscount = ref(0);
 const validatingReferral = ref(false);
 
-const applyReferral = async () => {
+const phoneError = computed(() => {
+  const value = checkout.value.phone.trim();
+  if (!value) return '';
+  return /^(?:\+98|0)?9\d{9}$/.test(value) ? '' : 'شماره تماس معتبر نیست (مثال: 09123456789)';
+});
+
+const loyaltyDeduction = computed(() =>
+  Math.min(Number(balanceAmount.value) || 0, Math.max(0, cart.totalPrice.value - referralDiscount.value)),
+);
+
+function warnToast(summary: string, detail: string) {
+  toast.add({ severity: 'warn', summary, detail, life: 3200 });
+}
+
+/** پاک کردن کد معرف ذخیرهشده (کوکی ۳۰روزه، localStorage و استیت چکاوت) */
+function clearStoredReferral() {
+  referralCookie.value = null;
+  checkout.value.referralCode = '';
+  inputReferralCode.value = '';
+  referralDiscount.value = 0;
+  if (import.meta.client) {
+    try {
+      localStorage.removeItem('nimoura_ref');
+    } catch {
+      // حالت خصوصی مرورگر
+    }
+  }
+}
+
+watch(isSelfRecipient, (checked) => {
+  if (!checked) return;
+  if (auth.value?.first_name) checkout.value.firstName = auth.value.first_name;
+  if (auth.value?.last_name) checkout.value.lastName = auth.value.last_name;
+  if (auth.value?.mobile) checkout.value.phone = auth.value.mobile;
+});
+
+async function applyReferral() {
   const code = (inputReferralCode.value || checkout.value.referralCode || '').trim();
   if (!code) return;
   validatingReferral.value = true;
@@ -27,7 +327,6 @@ const applyReferral = async () => {
     });
     const pData = promoRes?.data || promoRes;
     if (pData?.discountAmount) {
-      validatingReferral.value = false;
       checkout.value.promotionId = pData.promotionId;
       checkout.value.referralCode = code.toUpperCase();
       referralDiscount.value = pData.discountAmount;
@@ -40,18 +339,25 @@ const applyReferral = async () => {
       return;
     }
   } catch {
-    // If not a promotion coupon, fallback to referral code check
+    // کد تخفیف نبود؛ کد معرف را بررسی میکنیم
   }
 
   const result = await validateCode(code, cart.totalPrice.value);
   validatingReferral.value = false;
+
+  if ('reason' in result && result.reason === 'SELF_CODE') {
+    clearStoredReferral();
+    return;
+  }
+
   if (result.valid) {
+    const discount = Number(result.data?.discount) || 50000;
     checkout.value.referralCode = code.toUpperCase();
-    referralDiscount.value = result.data.discount || 50000;
+    referralDiscount.value = discount;
     toast.add({
       severity: 'success',
       summary: 'کد معرف اعمال شد',
-      detail: '۵۰٬۰۰۰ تومان تخفیف روی سفارش شما محاسبه شد',
+      detail: `${numberFormat(discount)} تومان تخفیف روی سفارش شما محاسبه شد`,
       life: 3000,
     });
   } else {
@@ -62,322 +368,59 @@ const applyReferral = async () => {
       life: 4000,
     });
   }
-};
-
-const removeReferralCode = () => {
-  checkout.value.referralCode = '';
-  checkout.value.promotionId = null;
-  inputReferralCode.value = '';
-  referralDiscount.value = 0;
-};
-
-const inputClass =
-  "w-full border border-nimoura-text-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-nimoura-primary/30 focus:border-nimoura-primary";
-
-function warnToast(summary: string, detail: string) {
-  toast.add({ severity: "warn", summary, detail, life: 3000 });
 }
 
-// وقتی «گیرنده خودم هستم» تیک بخوره، نام و نام‌خانوادگی از پروفایل کاربر پر می‌شه.
-// اگر کاربر این اطلاعات رو در پروفایلش نداشته باشه، فیلدها همچنان باز و قابل‌ویرایش
-// می‌مونن تا خودش دستی وارد کنه.
-watch(isSelfRecipient, (checked) => {
-  if (!checked) return;
-  if (auth.value?.first_name) checkout.value.firstName = auth.value.first_name;
-  if (auth.value?.last_name) checkout.value.lastName = auth.value.last_name;
-  if (auth.value?.mobile) checkout.value.phone = auth.value.mobile;
-});
+function removeReferralCode() {
+  clearStoredReferral();
+  checkout.value.promotionId = null;
+}
+
+function goToStep(step: string) {
+  if (step === 'cart') router.push('/cart');
+}
 
 function goToPayment() {
   if (!checkout.value.addressId) {
-    warnToast("انتخاب آدرس", "لطفاً یک آدرس انتخاب کنید.");
+    warnToast('انتخاب آدرس', 'لطفاً یک آدرس انتخاب کنید.');
     return;
   }
-  if (
-    !checkout.value.firstName ||
-    !checkout.value.lastName ||
-    !checkout.value.phone
-  ) {
-    warnToast("اطلاعات ناقص", "نام، نام‌خانوادگی و شماره تماس الزامی است.");
+  if (!checkout.value.firstName || !checkout.value.lastName || !checkout.value.phone) {
+    warnToast('اطلاعات ناقص', 'نام، نامخانوادگی و شماره تماس الزامی است.');
     return;
   }
-  router.push("/cart/payment");
+  if (phoneError.value) {
+    warnToast('شماره تماس', phoneError.value);
+    return;
+  }
+  router.push('/cart/payment');
+}
+
+async function onAddressSaved(payload: any) {
+  showAddDialog.value = false;
+  await fetchAddresses(true);
+  const saved = payload?.address || payload;
+  if (saved?.id) checkout.value.addressId = saved.id;
 }
 
 onMounted(async () => {
   await Promise.all([fetchAddresses(), cart.refresh(), refreshLoyalty()]);
-  const cookieRef = useCookie('nimoura_ref').value;
-  if (cookieRef && !checkout.value.referralCode) {
-    inputReferralCode.value = cookieRef;
-    await applyReferral();
-  } else if (checkout.value.referralCode) {
-    inputReferralCode.value = checkout.value.referralCode;
-    await applyReferral();
+
+  const storedCode = String(referralCookie.value || checkout.value.referralCode || '').trim();
+  if (!storedCode) return;
+
+  // کد ذخیرهشده متعلق به خود کاربر است؟ به آرامی پاک شود تا خطای ورود پیش نیاید
+  try {
+    await fetchReferralInfo();
+  } catch {
+    // اطلاعات معرف همیشه حیاتی نیست؛ اعتبارسنجی معمولی ادامه می‌یابد
   }
+  const ownCode = String(referralInfo.value?.referralCode || '').trim().toUpperCase();
+  if (ownCode && storedCode.toUpperCase() === ownCode) {
+    clearStoredReferral();
+    return;
+  }
+
+  inputReferralCode.value = storedCode;
+  await applyReferral();
 });
 </script>
-
-<template>
-  <div class="px-4 sm:px-6 lg:px-10 py-10 lg:py-16">
-    <!-- استپر مراحل -->
-    <CartCheckoutStepper current="shipping" />
-
-    <div class="grid lg:grid-cols-3 gap-8 items-start">
-      <div class="lg:col-span-2 space-y-8">
-        <!-- انتخاب آدرس -->
-        <div
-          class="bg-white border border-nimoura-text-100 rounded-2xl p-6 shadow-sm"
-        >
-          <div class="flex items-center justify-between mb-5">
-            <h3 class="font-display text-lg text-nimoura-text-900">
-              آدرس تحویل سفارش
-            </h3>
-            <button
-              class="text-nimoura-primary text-sm flex items-center gap-1 hover:underline"
-              @click="showAddDialog = true"
-            >
-              <i class="pi pi-plus text-xs"></i> افزودن آدرس جدید
-            </button>
-          </div>
-
-          <!-- اسکلتون: دقیقاً هم‌شکل گرید و کارت‌های واقعی آدرس -->
-          <div v-if="loading" class="grid sm:grid-cols-2 gap-3">
-            <div
-              v-for="n in 2"
-              :key="n"
-              class="border border-nimoura-text-200 rounded-xl p-4"
-            >
-              <div class="flex items-start gap-3">
-                <Skeleton shape="circle" size="1.1rem" class="mt-1 shrink-0" />
-                <div class="flex-1 space-y-2">
-                  <Skeleton width="35%" height="0.9rem" />
-                  <Skeleton width="90%" height="0.8rem" />
-                  <Skeleton width="50%" height="0.7rem" />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div
-            v-else-if="addresses.length === 0"
-            class="text-center py-8 text-nimoura-text-400"
-          >
-            <i class="pi pi-map-marker text-3xl mb-3 block"></i>
-            هنوز آدرسی ثبت نکرده‌اید.
-          </div>
-
-          <div v-else class="grid sm:grid-cols-2 gap-3">
-            <label
-              v-for="addr in addresses"
-              :key="addr.id"
-              class="cursor-pointer border rounded-xl p-4 transition-colors"
-              :class="
-                checkout.addressId === addr.id
-                  ? 'border-nimoura-primary bg-nimoura-primary/5'
-                  : 'border-nimoura-text-200 hover:border-nimoura-text-300'
-              "
-            >
-              <div class="flex items-start gap-3">
-                <input
-                  type="radio"
-                  class="mt-1 accent-nimoura-primary"
-                  :value="addr.id"
-                  v-model="checkout.addressId"
-                />
-                <div class="text-sm">
-                  <p class="font-medium text-nimoura-text-800">
-                    {{ addr.title || "آدرس" }}
-                  </p>
-                  <p class="text-nimoura-text-500 mt-1 leading-6">
-                    {{ addr.state }}، {{ addr.city }}، {{ addr.address }}
-                  </p>
-                  <p class="text-nimoura-text-400 text-xs mt-1">
-                    کد پستی:
-                    <span class="font-modam"> {{ addr.postal_code }}</span>
-                  </p>
-                </div>
-              </div>
-            </label>
-          </div>
-        </div>
-
-        <!-- اطلاعات گیرنده -->
-        <div
-          class="bg-white border border-nimoura-text-100 rounded-2xl p-6 shadow-sm"
-        >
-          <div class="flex items-center justify-between mb-5">
-            <h3 class="font-display text-lg text-nimoura-text-900">
-              اطلاعات گیرنده
-            </h3>
-            <label
-              class="flex items-center gap-2 text-sm text-nimoura-text-600 cursor-pointer"
-            >
-              <Checkbox
-                v-model="isSelfRecipient"
-                binary
-                :pt="{
-                  box: {
-                    class: isSelfRecipient
-                      ? 'bg-nimoura-primary! border-nimoura-primary!'
-                      : '',
-                  },
-                }"
-              />
-              گیرنده خودم هستم
-            </label>
-          </div>
-          <div class="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label class="text-xs text-nimoura-text-500 mb-1.5 block"
-                >نام</label
-              >
-              <input
-                v-model="checkout.firstName"
-                type="text"
-                :class="inputClass"
-              />
-            </div>
-            <div>
-              <label class="text-xs text-nimoura-text-500 mb-1.5 block"
-                >نام خانوادگی</label
-              >
-              <input
-                v-model="checkout.lastName"
-                type="text"
-                :class="inputClass"
-              />
-            </div>
-            <div>
-              <label class="text-xs text-nimoura-text-500 mb-1.5 block"
-                >شماره تماس</label
-              >
-              <input
-                v-model="checkout.phone"
-                type="tel"
-                placeholder="09xxxxxxxxx"
-                :class="[inputClass, 'font-modam']"
-              />
-            </div>
-            <div class="sm:col-span-2">
-              <label class="text-xs text-nimoura-text-500 mb-1.5 block"
-                >توضیحات (اختیاری)</label
-              >
-              <textarea
-                v-model="checkout.note"
-                rows="2"
-                placeholder="یادداشتی برای پیک یا بسته‌بندی..."
-                :class="[inputClass, 'resize-none']"
-              ></textarea>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- خلاصه سفارش -->
-      <div class="lg:sticky lg:top-6">
-        <div
-          class="bg-white border border-nimoura-text-100 rounded-2xl p-6 shadow-sm"
-        >
-          <h3 class="font-display text-lg text-nimoura-text-900 mb-5">
-            خلاصه سفارش
-          </h3>
-          <div class="space-y-3 max-h-64 overflow-y-auto pl-1">
-            <div
-              v-for="item in cart.items.value"
-              :key="item.key"
-              class="flex gap-3 text-sm"
-            >
-              <img
-                :src="formatImageUrl(item.thumbnail) || '/images/placeholder-product.jpg'"
-                class="w-12 h-12 rounded-lg object-cover border border-nimoura-text-100"
-              />
-              <div class="flex-1 min-w-0">
-                <p class="text-nimoura-text-800 line-clamp-1">
-                  {{ item.title }}
-                </p>
-                <p class="text-nimoura-text-400 text-xs font-modam">
-                  {{ item.quantity }} عدد
-                </p>
-              </div>
-              <p class="text-nimoura-text-700 whitespace-nowrap">
-                {{
-                  numberFormat(
-                    (item.priceDiscount > 0 ? item.priceDiscount : item.price) *
-                      item.quantity,
-                  )
-                }}
-              </p>
-            </div>
-          </div>
-
-          <Divider />
-
-          <!-- فیلد کد معرف -->
-          <div class="mb-4">
-            <div
-              v-if="referralDiscount > 0"
-              class="flex items-center justify-between rounded-xl bg-emerald-50 border border-emerald-200 p-2.5 text-xs text-emerald-800"
-            >
-              <div class="flex items-center gap-1.5">
-                <i class="pi pi-check-circle text-emerald-600" />
-                <span>کد معرف <b>{{ checkout.referralCode }}</b> (۵۰ هزار تومان تخفیف)</span>
-              </div>
-              <button
-                type="button"
-                class="text-emerald-700 hover:text-red-600 transition-colors"
-                title="حذف کد"
-                @click="removeReferralCode"
-              >
-                <i class="pi pi-times text-xs" />
-              </button>
-            </div>
-            <div v-else class="flex gap-2">
-              <input
-                v-model="inputReferralCode"
-                type="text"
-                placeholder="کد معرف / دعوت دوستان"
-                class="w-full text-xs border border-nimoura-text-200 rounded-xl px-3 py-2 uppercase placeholder:normal-case focus:outline-none focus:ring-1 focus:ring-nimoura-primary"
-                @keyup.enter="applyReferral"
-              />
-              <button
-                type="button"
-                :disabled="validatingReferral || !inputReferralCode.trim()"
-                class="shrink-0 rounded-xl bg-nimoura-primary/10 px-3 py-2 text-xs font-semibold text-nimoura-primary hover:bg-nimoura-primary hover:text-white transition-colors disabled:opacity-40"
-                @click="applyReferral"
-              >
-                {{ validatingReferral ? 'بررسی...' : 'اعمال' }}
-              </button>
-            </div>
-          </div>
-
-          <div class="flex justify-between items-center mb-2">
-            <span class="font-display text-nimoura-text-800">جمع کل</span>
-            <span class="font-display text-xl text-nimoura-primary font-semibold">
-              {{ numberFormat(cart.totalPrice.value) }}
-            </span>
-          </div>
-          <div v-if="referralDiscount > 0" class="flex justify-between items-center mb-2 text-sm text-emerald-700">
-            <span>تخفیف کد معرف</span>
-            <span class="font-modam">-{{ numberFormat(referralDiscount) }}</span>
-          </div>
-          <div v-if="balanceAmount > 0" class="flex justify-between items-center mb-6 text-sm text-emerald-700">
-            <span>اعتبار باشگاه مشتریان</span>
-            <span class="font-modam">-{{ numberFormat(Math.min(balanceAmount, Math.max(0, cart.totalPrice.value - referralDiscount))) }}</span>
-          </div>
-          <div v-else class="mb-6" />
-
-          <Button
-            label="ادامه به پرداخت"
-            icon="pi pi-arrow-left"
-            icon-pos="left"
-            class="!w-full !bg-nimoura-primary !border-nimoura-primary !py-3 !rounded-full"
-            @click="goToPayment"
-          />
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- دیالوگ افزودن آدرس -->
-  <ProfileAddressFormDialog v-model:visible="showAddDialog" />
-</template>

@@ -235,11 +235,14 @@ export class OrderService {
               userId,
               subtotalBeforeDiscount,
             );
-          discount += refResult.discount;
-          await this.loyaltyService.registerReferral(
-            dto.referralCode.trim(),
-            userId,
-          );
+          // نتیجه خنثی (مثلاً کد معرف خود کاربر) نه تخفیف دارد نه ثبت معرف
+          if (refResult.valid) {
+            discount += refResult.discount;
+            await this.loyaltyService.registerReferral(
+              dto.referralCode.trim(),
+              userId,
+            );
+          }
         } catch (e: any) {
           throw new BadRequestException(e.message);
         }

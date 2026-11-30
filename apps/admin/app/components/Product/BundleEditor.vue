@@ -14,7 +14,7 @@
           <img
             v-if="item.thumbnail"
             :src="item.thumbnail"
-            alt=""
+            :alt="filenameFromUrl(item.thumbnail) || ''"
             class="size-14 shrink-0 rounded-lg border border-gray-100 object-cover"
           />
           <div v-else class="size-14 shrink-0 rounded-lg bg-gray-100" />
@@ -103,7 +103,7 @@
           <ul class="-mx-1 flex-1 divide-y divide-gray-100 overflow-y-auto px-1">
             <li v-for="product in results" :key="product.id">
               <button type="button" class="flex w-full items-center gap-3 rounded-lg p-2.5 text-start transition hover:bg-brand-50" @click="pick(product)">
-                <img v-if="product.thumbnail" :src="product.thumbnail" alt="" class="size-11 shrink-0 rounded-lg border border-gray-100 object-cover" />
+                <img v-if="product.thumbnail" :src="product.thumbnail" :alt="filenameFromUrl(product.thumbnail) || ''" class="size-11 shrink-0 rounded-lg border border-gray-100 object-cover" />
                 <div v-else class="size-11 shrink-0 rounded-lg bg-gray-100" />
                 <span class="min-w-0 flex-1">
                   <span class="line-clamp-1 text-sm font-medium text-gray-800">{{ product.title }}</span>

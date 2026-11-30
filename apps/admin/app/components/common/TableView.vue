@@ -68,7 +68,7 @@
                   v-if="cell.image"
                   :src="cell.image"
                   class="h-full w-full object-cover"
-                  alt="preview"
+                  :alt="filenameFromUrl(cell.image) || 'preview'"
                   loading="lazy"
                 />
                 <svg

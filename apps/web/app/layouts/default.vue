@@ -5,18 +5,35 @@
     <main>
       <slot />
     </main>
-    <LayoutsFooter />
-    
-    <ClientOnly>
-      <!-- bottom Navbar-->
-      <LayoutsMobileBottomBar
-        :categories="categories"
-        :cart-count="cart.totalCount"
-    /></ClientOnly>
+    <!-- فوتر و نوار پایین موبایل در فرآیند خرید نمایش داده نمیشوند -->
+    <template v-if="!isPurchaseFlow">
+      <LayoutsFooter />
+
+      <ClientOnly>
+        <!-- bottom Navbar-->
+        <LayoutsMobileBottomBar
+          :categories="categories"
+          :cart-count="cart.totalCount"
+        />
+      </ClientOnly>
+    </template>
   </div>
 </template>
 
 <script setup>
+const route = useRoute();
+
+// صفحات سبد خرید، ارسال، پرداخت و نتیجه پرداخت باید بدون فوتر و نوار پایین موبایل باشند
+const isPurchaseFlow = computed(() => {
+  const path = route.path;
+  return (
+    path === '/cart' ||
+    path.startsWith('/cart/') ||
+    path === '/payment' ||
+    path.startsWith('/payment/')
+  );
+});
+
 const { categories, pending } = useCategories();
 
 const cart = useCartStore();

@@ -1,6 +1,261 @@
+<template>
+  <section class="mx-auto w-full pb-32 pt-4 lg:pb-10 lg:pt-8">
+    <!-- ══ هدر ══ -->
+    <header class="mb-5 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <p class="mb-1 text-xs font-medium text-nimoura-primary">مرحله اول از سه</p>
+        <h1 class="font-modam text-2xl font-black text-nimoura-velvet sm:text-3xl">
+          سبد خرید شما
+        </h1>
+        <p class="mt-1 text-xs text-nimoura-text-500 sm:text-sm">
+          {{ totalCount }} کالا در سبد شماست — قبل از پرداخت میتوانید مقادیر را تغییر دهید
+        </p>
+      </div>
+      <NuxtLink to="/products" class="btn-outline !py-2 !text-xs">
+        <i class="pi pi-arrow-right text-[11px]" />
+        ادامه خرید
+      </NuxtLink>
+    </header>
+
+    <CartCheckoutStepper current="cart" />
+
+    <!-- ══ سینک سبد مهمان ══ -->
+    <div
+      v-if="syncingGuestCart"
+      class="mb-4 flex items-center gap-2.5 rounded-xl border border-nimoura-primary/20 bg-nimoura-primary/5 px-4 py-3 text-xs text-nimoura-primary"
+    >
+      <i class="pi pi-sync pi-spin text-sm" />
+      در حال انتقال کالاهای انتخابشده به حساب کاربری…
+    </div>
+
+    <!-- ══ لودینگ ══ -->
+    <div v-if="loading" class="grid gap-5 lg:grid-cols-[1fr_340px]">
+      <div class="space-y-3">
+        <div
+          v-for="n in 3"
+          :key="`sk-${n}`"
+          class="surface-card flex items-center gap-4 p-4"
+        >
+          <Skeleton width="5rem" height="5rem" border-radius="0.9rem" />
+          <div class="flex-1 space-y-2">
+            <Skeleton width="60%" height="0.9rem" border-radius="0.4rem" />
+            <Skeleton width="35%" height="0.7rem" border-radius="0.4rem" />
+            <Skeleton width="25%" height="0.8rem" border-radius="0.4rem" />
+          </div>
+        </div>
+      </div>
+      <div class="surface-card hidden h-72 p-5 lg:block">
+        <Skeleton width="100%" height="100%" border-radius="1rem" />
+      </div>
+    </div>
+
+    <!-- ══ سبد خالی ══ -->
+    <div v-else-if="!items.length" class="surface-card px-6 py-16 text-center">
+      <div
+        class="mx-auto mb-5 flex size-20 items-center justify-center rounded-3xl bg-nimoura-primary/10 text-nimoura-primary"
+      >
+        <i class="pi pi-shopping-bag text-3xl" />
+      </div>
+      <h2 class="font-modam text-xl font-bold text-nimoura-velvet">
+        سبد خرید شما خالی است
+      </h2>
+      <p class="mx-auto mt-2 max-w-md text-sm leading-6 text-nimoura-text-500">
+        هنوز کالایی انتخاب نکردهاید. میتوانید از میان محصولات تخصصی نیمورا، گزینههای مورد علاقهتان را بیابید.
+      </p>
+      <NuxtLink to="/products" class="btn-primary mt-6">
+        مشاهده محصولات
+        <i class="pi pi-arrow-left text-xs" />
+      </NuxtLink>
+    </div>
+
+    <!-- ══ محتوای سبد ══ -->
+    <div v-else class="grid items-start gap-5 lg:grid-cols-[1fr_340px]">
+      <!-- لیست کالاها -->
+      <TransitionGroup name="cart-list" tag="div" class="space-y-3">
+        <article
+          v-for="item in items"
+          :key="item.key"
+          class="surface-card group flex flex-col gap-4 p-3.5 transition-shadow hover:shadow-[0_10px_30px_rgba(39,33,33,0.07)] sm:flex-row sm:items-center sm:p-4"
+        >
+          <NuxtLink
+            :to="`/product/${encodeURIComponent(item.slug || createSlug(item.title || ''))}`"
+            class="relative size-20 shrink-0 overflow-hidden rounded-xl bg-nimoura-base sm:size-24"
+          >
+            <img
+              v-if="item.thumbnail"
+              :src="formatImageUrl(item.thumbnail)"
+              :alt="filenameFromUrl(item.thumbnail) || item.title"
+              class="size-full object-cover transition duration-500 group-hover:scale-105"
+              loading="lazy"
+            />
+            <div v-else class="flex size-full items-center justify-center text-nimoura-text-300">
+              <i class="pi pi-image text-2xl" />
+            </div>
+          </NuxtLink>
+
+          <div class="min-w-0 flex-1">
+            <NuxtLink
+              :to="`/product/${encodeURIComponent(item.slug || createSlug(item.title || ''))}`"
+              class="line-clamp-2 text-sm font-bold text-nimoura-text-900 transition hover:text-nimoura-primary"
+            >
+              {{ item.title }}
+            </NuxtLink>
+
+            <span
+              v-if="item.variantLabel"
+              class="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-nimoura-base px-2.5 py-1 text-[11px] font-medium text-nimoura-text-600"
+            >
+              <span
+                v-if="item.variantColorHex"
+                class="size-2 rounded-full ring-1 ring-black/10"
+                :style="{ backgroundColor: item.variantColorHex }"
+              />
+              {{ item.variantLabel }}
+            </span>
+
+            <div class="mt-2 flex items-center gap-2 sm:hidden">
+              <span class="text-sm font-extrabold text-nimoura-velvet">
+                {{ numberFormat(effectivePrice(item)) }} تومان
+              </span>
+              <span
+                v-if="item.priceDiscount > 0"
+                class="text-[11px] text-nimoura-text-400 line-through"
+              >
+                {{ numberFormat(item.price * item.quantity) }}
+              </span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 sm:flex-col sm:items-end sm:gap-2">
+            <div class="hidden text-left sm:block">
+              <span
+                v-if="item.priceDiscount > 0"
+                class="mb-0.5 block text-[11px] text-nimoura-text-400 line-through"
+              >
+                {{ numberFormat(item.price * item.quantity) }}
+              </span>
+              <span class="text-base font-extrabold text-nimoura-velvet">
+                {{ numberFormat(effectivePrice(item)) }}
+                <span class="text-[11px] font-medium text-nimoura-text-500">تومان</span>
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                class="flex size-8 items-center justify-center rounded-lg text-rose-500 transition hover:bg-rose-50"
+                aria-label="حذف از سبد خرید"
+                @click="handleRemove(item)"
+              >
+                <i class="pi pi-trash text-sm" />
+              </button>
+
+              <div
+                class="flex h-10 items-center gap-1 rounded-xl border border-nimoura-text-200 bg-nimoura-base/60 px-1"
+              >
+                <button
+                  type="button"
+                  class="flex size-8 items-center justify-center rounded-lg text-nimoura-primary transition hover:bg-white"
+                  aria-label="کاهش تعداد"
+                  @click="handleQty(item, 'dec')"
+                >
+                  <i class="pi pi-minus text-[11px]" />
+                </button>
+                <span class="min-w-6 text-center font-modam text-sm font-bold text-nimoura-text-800">
+                  {{ numberFormat(item.quantity) }}
+                </span>
+                <button
+                  type="button"
+                  class="flex size-8 items-center justify-center rounded-lg text-nimoura-primary transition hover:bg-white"
+                  aria-label="افزایش تعداد"
+                  @click="handleQty(item, 'inc')"
+                >
+                  <i class="pi pi-plus text-[11px]" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </TransitionGroup>
+
+      <!-- خلاصه -->
+      <aside class="surface-card sticky top-5 hidden overflow-hidden lg:block">
+        <div class="bg-gradient-to-br from-nimoura-velvet to-nimoura-primary px-5 py-5 text-white">
+          <p class="text-[11px] font-medium text-white/70">خلاصه سفارش</p>
+          <h2 class="mt-1 font-modam text-lg font-bold">آماده خرید هستید؟</h2>
+        </div>
+        <div class="space-y-3 p-5">
+          <div class="summary-line text-nimoura-text-600">
+            <span>تعداد کالا</span>
+            <span class="font-modam font-bold text-nimoura-text-800">{{ numberFormat(totalCount) }}</span>
+          </div>
+          <div class="summary-line text-nimoura-text-600">
+            <span>جمع قیمتها</span>
+            <span class="font-modam font-bold text-nimoura-text-800">{{ numberFormat(totalPrice + totalDiscount) }}</span>
+          </div>
+          <div v-if="totalDiscount > 0" class="summary-line text-nimoura-success">
+            <span>تخفیف کالاها</span>
+            <span class="font-modam font-bold">- {{ numberFormat(totalDiscount) }}</span>
+          </div>
+          <div class="border-t border-dashed border-nimoura-text-200 pt-3">
+            <div class="flex items-end justify-between gap-3">
+              <span class="text-sm font-semibold text-nimoura-text-700">قابل پرداخت</span>
+              <span class="font-modam text-xl font-black text-nimoura-velvet">
+                {{ numberFormat(totalPrice) }}
+                <span class="text-[11px] font-medium text-nimoura-text-500">تومان</span>
+              </span>
+            </div>
+            <p class="mt-1 text-[11px] text-nimoura-text-400">هزینه ارسال پس از ثبت سفارش مشخص میشود</p>
+          </div>
+
+          <button
+            type="button"
+            class="btn-primary mt-1 w-full"
+            :loading="validating"
+            :disabled="validating"
+            @click="goToCheckout"
+          >
+            <i v-if="validating" class="pi pi-spinner pi-spin text-xs" />
+            <span>{{ validating ? 'در حال بررسی قیمت' : 'ادامه فرآیند خرید' }}</span>
+            <i v-if="!validating" class="pi pi-arrow-left text-xs" />
+          </button>
+
+          <div class="grid grid-cols-3 gap-2 border-t border-nimoura-text-100 pt-4 text-center">
+            <div v-for="trust in trusts" :key="trust.label" class="space-y-1">
+              <i :class="trust.icon" class="text-base text-nimoura-primary" />
+              <p class="text-[10px] leading-4 text-nimoura-text-500">{{ trust.label }}</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ══ نوار خرید موبایل ══ -->
+    <div
+      v-if="!loading && items.length"
+      class="fixed inset-x-0 bottom-0 z-60 border-t border-nimoura-text-100 bg-white/95 px-4 py-3 shadow-[0_-8px_24px_rgba(39,33,33,0.08)] backdrop-blur-lg lg:hidden"
+      :style="{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)' }"
+    >
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <p class="text-[10px] text-nimoura-text-500">قابل پرداخت</p>
+          <p class="font-modam text-base font-black text-nimoura-velvet">
+            {{ numberFormat(totalPrice) }}
+            <span class="text-[10px] font-medium text-nimoura-text-500">تومان</span>
+          </p>
+        </div>
+        <button type="button" class="btn-primary !px-5 !py-2.5" :disabled="validating" @click="goToCheckout">
+          <i v-if="validating" class="pi pi-spinner pi-spin text-xs" />
+          {{ validating ? 'در حال بررسی' : 'ادامه خرید' }}
+          <i v-if="!validating" class="pi pi-arrow-left text-xs" />
+        </button>
+      </div>
+    </div>
+  </section>
+</template>
+
 <script setup lang="ts">
 const router = useRouter();
-const route = useRoute();
 const cartActions = useCartActions();
 const cartStore = useCartStore();
 const {
@@ -15,27 +270,35 @@ const {
 
 const validating = ref(false);
 const syncingGuestCart = ref(false);
-const promoCode = ref("");
-const applyingPromo = ref(false);
+
+const trusts = [
+  { icon: 'pi pi-verified', label: 'ضمانت اصالت کالا' },
+  { icon: 'pi pi-truck', label: 'ارسال سریع' },
+  { icon: 'pi pi-refresh', label: 'بازگشت ۷ روزه' },
+];
+
+function effectivePrice(item: any) {
+  const price = item.priceDiscount > 0 ? item.priceDiscount : item.price;
+  return price * item.quantity;
+}
 
 async function handleRemove(item: any) {
   await cartActions.removeItem(item.productId, item.variant);
 }
 
-async function handleQty(item: any, dir: "inc" | "dec") {
-  if (dir === "dec" && item.quantity <= 1) {
-    return handleRemove(item);
+async function handleQty(item: any, dir: 'inc' | 'dec') {
+  if (dir === 'dec' && item.quantity <= 1) {
+    await handleRemove(item);
+    return;
   }
-  const nextQty = dir === "inc" ? item.quantity + 1 : item.quantity - 1;
+  const nextQty = dir === 'inc' ? item.quantity + 1 : item.quantity - 1;
   await cartActions.updateQuantity(item.productId, nextQty, item.variant);
 }
 
-// آیا آیتم‌های داخل استور، آیتم‌های «مهمان» هستن (ساختار فلت، بدون product تو در تو)؟
 function hasGuestShapedItems() {
   return cartStore.items.some((i: any) => !i.product);
 }
 
-// سینک سبد مهمان با بک‌اند بعد از لاگین
 async function syncGuestCartIfNeeded() {
   if (!isLoggedIn.value) return;
   if (!hasGuestShapedItems() || cartStore.items.length === 0) return;
@@ -43,18 +306,15 @@ async function syncGuestCartIfNeeded() {
   syncingGuestCart.value = true;
   try {
     const ok = await cartActions.syncCart();
-    if (ok) {
-      await refresh(); // سبد رو از سرور (بعد از سینک) دوباره می‌خونیم
-    }
+    if (ok) await refresh();
   } finally {
     syncingGuestCart.value = false;
   }
 }
 
 async function goToCheckout() {
-  // اگه لاگین نیست، اول باید بره احراز هویت و بعد برگرده همینجا
   if (!isLoggedIn.value) {
-    router.push({ path: "/auth", query: { redirect: "/cart" } });
+    router.push({ path: '/auth', query: { redirect: '/cart' } });
     return;
   }
 
@@ -62,263 +322,34 @@ async function goToCheckout() {
   try {
     const res = await cartActions.validatePrices();
     if (res.changed) {
-      if (isLoggedIn.value) await refresh();
+      await refresh();
       return;
     }
-    router.push("/cart/checkout");
+    router.push('/cart/checkout');
   } finally {
     validating.value = false;
   }
 }
 
-async function applyPromo() {
-  if (!promoCode.value) return;
-  applyingPromo.value = true;
-  try {
-    // اعمال نهایی کد تخفیف در مرحله پرداخت انجام می‌شود
-  } finally {
-    applyingPromo.value = false;
-  }
-}
-
 onMounted(async () => {
-  // اگه از صفحه‌ی auth با ریدایرکت به اینجا برگشتیم و کاربر لاگین کرده، اول سینک کن
   await syncGuestCartIfNeeded();
   await refresh();
 });
 </script>
 
-<template>
-  <div class="px-4 sm:px-6 lg:px-10 py-10 lg:py-16">
-    <!-- استپر مراحل -->
-    <CartCheckoutStepper v-if="items.length !== 0"/>
-
-    <div
-      v-if="syncingGuestCart"
-      class="flex items-center justify-center gap-2 py-4 text-sm text-nimoura-500 mb-4"
-    >
-      <i class="pi pi-spin pi-spinner"></i>
-      در حال هماهنگ‌سازی سبد خرید شما...
-    </div>
-
-    <!-- حالت لودینگ (فقط واکشی اولیه سبد کاربر لاگین‌شده) -->
-    <div v-if="loading" class="grid lg:grid-cols-3 gap-8">
-      <div class="lg:col-span-2 space-y-4">
-        <Skeleton v-for="n in 3" :key="n" height="7rem" class="rounded-2xl" />
-      </div>
-      <Skeleton height="20rem" class="rounded-2xl" />
-    </div>
-
-    <!-- سبد خالی -->
-    <div
-      v-else-if="items.length === 0"
-      class="flex flex-col items-center justify-center py-24 text-center"
-    >
-      <i class="pi pi-shopping-bag text-6xl! text-nimoura-text-300 mb-6"></i>
-      <h2 class="font-display text-xl text-nimoura-text-800 mb-2">
-        سبد خرید شما خالی است
-      </h2>
-      <p class="text-nimoura-text-500 mb-8">
-        هنوز محصولی به سبد خرید خود اضافه نکرده‌اید.
-      </p>
-      <NuxtLink to="/products">
-        <Button
-          label="مشاهده محصولات"
-          class="!bg-nimoura-primary !border-nimoura-primary !px-8 !py-3 !rounded-full"
-        />
-      </NuxtLink>
-    </div>
-
-    <!-- محتوای اصلی -->
-    <div v-else class="grid lg:grid-cols-3 gap-8 items-start">
-      <!-- لیست آیتم‌ها -->
-      <div class="lg:col-span-2 space-y-4">
-        <TransitionGroup name="list">
-          <div
-            v-for="item in items"
-            :key="item.key"
-            class="group bg-white/70 backdrop-blur border border-nimoura-text-100 rounded-2xl p-4 sm:p-5 flex gap-4 sm:gap-6 shadow-sm hover:shadow-md transition-shadow"
-          >
-            <NuxtLink
-              :to="`/product/${encodeURIComponent(item.slug || createSlug(item.title))}`"
-              class="shrink-0"
-            >
-              <img
-                :src="formatImageUrl(item.thumbnail) || '/images/placeholder-product.jpg'"
-                :alt="item.title"
-                class="w-24 h-24 sm:w-28 sm:h-28 object-cover rounded-xl border border-nimoura-text-100"
-              />
-            </NuxtLink>
-
-            <div class="flex-1 flex flex-col justify-between min-w-0">
-              <div class="flex justify-between gap-3">
-                <div class="min-w-0">
-                  <NuxtLink
-                    :to="`/product/${encodeURIComponent(item.slug || createSlug(item.title))}`"
-                    class="font-display text-nimoura-text-900 text-base sm:text-lg hover:text-nimoura-primary transition-colors line-clamp-1"
-                  >
-                    {{ item.title }}
-                  </NuxtLink>
-                  <Tag
-                    v-if="item.variant"
-                    :value="item.variant.alt"
-                    class="!bg-nimoura-100 !text-nimoura-text-700 !text-xs mt-2"
-                  />
-                </div>
-                <button
-                  class="text-nimoura-text-300 text-red-400 transition-colors h-fit"
-                  @click="handleRemove(item)"
-                  aria-label="حذف از سبد"
-                >
-                  <i class="pi pi-trash text-lg"></i>
-                </button>
-              </div>
-
-              <div class="flex items-center justify-between mt-4">
-                <!-- استپر تعداد -->
-                <div
-                  class="flex items-center border border-nimoura-text-200 rounded-full overflow-hidden"
-                >
-                  <button
-                    class="w-9 h-9 flex items-center justify-center text-nimoura-text-600 hover:bg-nimoura-100 disabled:opacity-40 transition-colors"
-                    @click="handleQty(item, 'dec')"
-                  >
-                    <i class="pi pi-minus text-xs"></i>
-                  </button>
-                  <span
-                    class="w-10 text-center font-medium text-nimoura-text-800 select-none font-modam"
-                    >{{ item.quantity }}</span
-                  >
-                  <button
-                    class="w-9 h-9 flex items-center justify-center text-nimoura-text-600 hover:bg-nimoura-100 transition-colors"
-                    @click="handleQty(item, 'inc')"
-                  >
-                    <i class="pi pi-plus text-xs"></i>
-                  </button>
-                </div>
-
-                <!-- قیمت -->
-                <div class="text-left">
-                  <p
-                    v-if="item.priceDiscount > 0"
-                    class="text-xs text-nimoura-text-400 line-through font-modam"
-                  >
-                    {{ numberFormat(item.price * item.quantity) }}
-                  </p>
-                  <p class="font-semibold text-nimoura-text-900 font-modam">
-                    {{
-                      numberFormat(
-                        (item.priceDiscount > 0
-                          ? item.priceDiscount
-                          : item.price) * item.quantity,
-                      )
-                    }}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </TransitionGroup>
-      </div>
-
-      <!-- خلاصه سفارش -->
-      <div class="lg:sticky lg:top-6">
-        <div
-          class="bg-white border border-nimoura-text-100 rounded-2xl p-6 shadow-sm"
-        >
-          <h3 class="font-display text-lg text-nimoura-text-900 mb-5">
-            خلاصه سفارش
-          </h3>
-
-          <div class="space-y-3 text-sm">
-            <div class="flex justify-between text-nimoura-text-600">
-              <span>تعداد کالا</span>
-              <span
-                ><span class="font-modam">{{ totalCount }}</span> عدد</span
-              >
-            </div>
-            <div
-              v-if="totalDiscount > 0"
-              class="flex justify-between text-nimoura-text-600"
-            >
-              <span>تخفیف کالاها</span>
-              <span class="text-nimoura-primary font-modam"
-                >{{ numberFormat(totalDiscount) }}-</span
-              >
-            </div>
-          </div>
-
-          <!-- کد تخفیف -->
-          <div class="mt-5">
-            <label class="text-xs text-nimoura-text-500 mb-1.5 block"
-              >کد تخفیف</label
-            >
-            <div class="flex gap-2">
-              <input
-                v-model="promoCode"
-                type="text"
-                placeholder="کد تخفیف را وارد کنید"
-                class="flex-1 border border-nimoura-text-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-nimoura-primary/30 focus:border-text-primary"
-              />
-              <Button
-                label="اعمال"
-                :loading="applyingPromo"
-                class="bg-nimoura-text-800! !border-nimoura-text-800 !text-sm !px-4"
-                @click="applyPromo"
-              />
-            </div>
-            <p class="text-[11px] text-nimoura-text-400 mt-1.5">
-              کد تخفیف در مرحله پرداخت نهایی اعمال می‌شود.
-            </p>
-          </div>
-
-          <Divider />
-
-          <div class="flex justify-between items-center mb-6">
-            <span class="font-display text-nimoura-text-800">جمع کل</span>
-            <span
-              class="font-display text-xl text-nimoura-primary font-semibold font-modam"
-              >{{ numberFormat(totalPrice) }}</span
-            >
-          </div>
-
-          <Button
-            label="ادامه فرآیند خرید"
-            icon="pi pi-arrow-left"
-            icon-pos="left"
-            :loading="validating"
-            class="!w-full !bg-nimoura-primary !border-nimoura-primary !py-3 !rounded-full"
-            @click="goToCheckout"
-          />
-
-          <div
-            class="flex items-center justify-center gap-4 mt-6 text-nimoura-text-400 text-xs"
-          >
-            <span class="flex items-center gap-1"
-              ><i class="pi pi-shield"></i> پرداخت امن</span
-            >
-            <span class="flex items-center gap-1"
-              ><i class="pi pi-refresh"></i> بازگشت کالا</span
-            >
-            <span class="flex items-center gap-1"
-              ><i class="pi pi-truck"></i> ارسال سریع</span
-            >
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</template>
-
 <style scoped>
-.list-move,
-.list-enter-active,
-.list-leave-active {
-  transition: all 0.3s ease;
+.cart-list-move,
+.cart-list-enter-active,
+.cart-list-leave-active {
+  transition: all 0.25s ease;
 }
-.list-enter-from,
-.list-leave-to {
+.cart-list-enter-from,
+.cart-list-leave-to {
   opacity: 0;
   transform: translateY(8px);
+}
+.cart-list-leave-active {
+  position: absolute;
+  width: calc(100% - 0px);
 }
 </style>

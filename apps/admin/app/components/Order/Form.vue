@@ -303,7 +303,7 @@
                       <img
                         :src="it.product.thumbnail || '/placeholder.png'"
                         class="size-10 rounded-lg object-cover border border-neutral-200"
-                        alt="thumb"
+                        :alt="filenameFromUrl(it.product.thumbnail) || 'thumb'"
                       />
                       <div>
                         <p class="font-medium leading-none line-clamp-1">

@@ -154,7 +154,7 @@
               >
                 <img
                   :src="formatImageUrl(item.thumbnail)"
-                  :alt="item.title"
+                  :alt="filenameFromUrl(item.thumbnail) || item.title"
                   width="55"
                   height="55"
                   loading="lazy"

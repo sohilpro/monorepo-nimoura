@@ -12,7 +12,7 @@
           <img
             v-if="product?.image"
             :src="formatImageUrl(product.image)"
-            :alt="product.title"
+            :alt="filenameFromUrl(product.image) || product.title"
             class="w-full h-full object-cover"
           />
           <i

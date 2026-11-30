@@ -23,7 +23,7 @@
           >
             <img
               :src="formatImageUrl(img)"
-              :alt="`نمایش تصویر ${i + 1}`"
+              :alt="filenameFromUrl(img) || `نمایش تصویر ${i + 1}`"
               class="object-cover w-full h-full select-none"
               style="cursor:crosshair"
               draggable="false"
@@ -60,7 +60,7 @@
           >
             <img
               :src="formatImageUrl(img)"
-              :alt="`تصویر بندانگشتی ${i + 1}`"
+              :alt="filenameFromUrl(img) || `تصویر بندانگشتی ${i + 1}`"
               class="object-cover rounded-lg w-full h-full"
               loading="lazy"
               decoding="async"
@@ -80,7 +80,7 @@
         >
           <img
             :src="formatImageUrl(img)"
-            :alt="`تصویر ${i + 1}`"
+            :alt="filenameFromUrl(img) || `تصویر ${i + 1}`"
             class="object-cover w-full h-full"
             :fetchpriority="i === 0 ? 'high' : undefined"
             :loading="i === 0 ? 'eager' : 'lazy'"
@@ -154,7 +154,7 @@
               <img
                 :key="currentSlide.src"
                 :src="formatImageUrl(currentSlide.src)"
-                :alt="`تصویر ${galleryIndex + 1}`"
+                :alt="filenameFromUrl(currentSlide.src) || `تصویر ${galleryIndex + 1}`"
                 style="display:block; max-width:100%; max-height:calc(100vh - 200px); object-fit:contain; border-radius:12px;"
                 decoding="async"
               />
@@ -224,7 +224,7 @@
               <img
                 v-else
                 :src="formatImageUrl(slide.src)"
-                alt=""
+                :alt="filenameFromUrl(slide.src)"
                 class="object-cover w-full h-full"
                 loading="lazy"
                 decoding="async"

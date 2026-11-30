@@ -176,6 +176,7 @@ async function share() {
     >
       <img
         :src="formatImageUrl(video.product.thumbnail) || '/images/placeholder-product.jpg'"
+        :alt="filenameFromUrl(video.product.thumbnail) || video.product.title"
         class="w-12 h-12 rounded-lg object-cover shrink-0"
       />
       <div class="flex-1 min-w-0">

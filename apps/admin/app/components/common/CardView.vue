@@ -12,7 +12,7 @@
       >
         <img
           :src="getCardImage(item)"
-          alt=""
+          :alt="filenameFromUrl(getCardImage(item)) || ''"
           class="object-contain h-full w-full"
           loading="lazy"
         />

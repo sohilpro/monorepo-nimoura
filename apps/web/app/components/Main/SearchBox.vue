@@ -158,7 +158,7 @@
                     <!-- Product Image -->
                     <img
                       :src="formatImageUrl(item.thumbnail)"
-                      :alt="item.title"
+                      :alt="filenameFromUrl(item.thumbnail) || item.title"
                       class="size-14 shrink-0 rounded-lg object-cover"
                       loading="lazy"
                       decoding="async"

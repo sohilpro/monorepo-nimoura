@@ -76,6 +76,7 @@
               >
                 <img
                   :src="product.thumbnail"
+                  :alt="filenameFromUrl(product.thumbnail) || product.title"
                   class="h-12 w-12 rounded-lg object-cover border border-gray-200"
                 />
                 <div class="flex-1">
@@ -131,6 +132,7 @@
           <div class="flex gap-4 mb-4">
             <img
               :src="tempProduct.thumbnail"
+              :alt="filenameFromUrl(tempProduct.thumbnail) || tempProduct.title"
               class="w-20 h-20 rounded-lg object-cover border"
             />
             <div>

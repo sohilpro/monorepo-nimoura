@@ -49,12 +49,13 @@ export function useShopCart() {
     return ((store.items ?? []) as any[]).map((i) => {
       const productId: number = i.productId ?? i.product?.id;
       const variant = i.variant ?? undefined;
+      const display = getVariantDisplay(variant);
       return {
         key: `${productId}:${JSON.stringify(variant ?? null)}`,
         productId,
         variant,
         title: i.title ?? i.product?.title ?? "",
-        variantLabel: variant?.alt || variant?.value || undefined,
+        variantLabel: display.label || variant?.alt || variant?.value || undefined,
         image: i.thumbnail ?? i.product?.thumbnail ?? null,
         unitPrice: unitPriceOf(i, loggedIn),
         qty: Number(i.quantity) || 0,

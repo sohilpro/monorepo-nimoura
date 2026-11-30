@@ -22,7 +22,7 @@
     >
       <img
         :src="formatImageUrl(product.thumbnail)"
-        :alt="product.title || 'تصویر محصول'"
+        :alt="filenameFromUrl(product.thumbnail) || product.title || 'تصویر محصول'"
         :class="
           isGrid
             ? 'h-full w-full object-contain p-2 transition-transform duration-500 group-hover:scale-105'

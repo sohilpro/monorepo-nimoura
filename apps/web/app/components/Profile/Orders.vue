@@ -90,7 +90,7 @@
             <img
               v-if="item.product?.thumbnail"
               :src="formatImageUrl(item.product.thumbnail)"
-              :alt="item.product?.title"
+              :alt="filenameFromUrl(item.product?.thumbnail) || item.product?.title"
               class="h-full w-full object-cover"
             />
             <i v-else class="pi pi-image text-lg! text-nimoura-text-300" />

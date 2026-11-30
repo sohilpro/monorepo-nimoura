@@ -122,7 +122,7 @@ onBeforeUnmount(() => {
           <img
             v-if="p.image && !imgFailed"
             :src="formatImageUrl(p.image)"
-            :alt="p.title"
+            :alt="filenameFromUrl(p.image) || p.title"
             class="size-full object-contain"
             @error="imgFailed = true"
           />

@@ -14,8 +14,16 @@
         <img
           :src="item.url"
           class="object-cover w-full h-full transition-transform duration-300 group-hover:scale-105"
-          alt="پیش‌نمایش تصویر"
+          :alt="filenameFromUrl(item.url) || 'پیشنمایش تصویر'"
         />
+
+        <!-- نام فایل تصویر -->
+        <span
+          v-if="filenameFromUrl(item.url)"
+          class="pointer-events-none absolute inset-x-0 bottom-0 truncate bg-black/55 px-1 py-0.5 text-center text-[9px] text-white"
+        >
+          {{ filenameFromUrl(item.url) }}
+        </span>
 
         <!-- لایه دکمه حذف هنگام هاور -->
         <div

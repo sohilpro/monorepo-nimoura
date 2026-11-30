@@ -1,5 +1,8 @@
 export type CheckoutState = {
   addressId: number | null;
+  /** آدرس موقت زمانی که کاربر آدرس ذخیرهای انتخاب نکند */
+  address?: any;
+  shippingCost?: number | null;
   firstName: string;
   lastName: string;
   phone: string;

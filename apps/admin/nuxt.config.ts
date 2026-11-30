@@ -52,11 +52,13 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
-    apiBase:
-      process.env.NUXT_ADMIN_API_BASE || "http://api:4000/api/v1/admin",
+    apiBase: "https://api.nimoura.ir/api/v1/admin",
+    // apiBase:
+    //   process.env.NUXT_ADMIN_API_BASE || "https://api.nimoura.ir/api/v1/admin",
     public: {
-      apiBasePublic:
-        process.env.NUXT_PUBLIC_API_BASE || "http://api:4000/api/v1",
+      apiBasePublic: "https://api.nimoura.ir/api/v1",
+      // apiBasePublic:
+      //   process.env.NUXT_PUBLIC_API_BASE || "https://api.nimoura.ir/api/v1",
     },
   },
 

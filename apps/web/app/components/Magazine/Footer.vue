@@ -48,12 +48,12 @@ const socials = [
         class="mx-auto grid max-w-6xl items-center gap-8 px-5 sm:px-8 lg:grid-cols-[1fr_420px]"
       >
         <div>
-          <span
-            class="inline-flex items-center gap-2 rounded-full bg-nimoura-velvet/5 px-3 py-1 text-[11px] font-bold text-nimoura-primary"
-          >
-            <i class="pi pi-envelope text-[10px]" />
-            خبرنامه مجله نیمورا
-          </span>
+          <Tag
+            icon="pi pi-envelope"
+            value="خبرنامه مجله نیمورا"
+            severity="secondary"
+            class="!rounded-full !border-0 !bg-nimoura-velvet/5 !px-3 !py-1 !text-[11px] !font-bold !text-nimoura-primary"
+          />
           <h2
             class="mt-3 font-modam text-2xl leading-snug font-black text-nimoura-velvet sm:text-3xl"
           >
@@ -83,17 +83,19 @@ const socials = [
             واقعی از دنیای مراقبت از پوست و آرایش.
           </p>
           <div class="mt-5 flex items-center gap-2">
-            <a
+            <Button
               v-for="social in socials"
               :key="social.label"
+              as="a"
               :href="social.href"
               target="_blank"
               rel="noopener noreferrer"
               :aria-label="social.label"
-              class="flex size-9 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-sm text-white/70 transition hover:border-nimoura-primary hover:bg-nimoura-primary hover:text-white"
-            >
-              <i :class="social.icon" />
-            </a>
+              :icon="social.icon"
+              text
+              severity="secondary"
+              class="!inline-flex !size-9 !items-center !justify-center !rounded-xl !border !border-white/15 !bg-white/5 !p-0 !text-sm !text-white/70 hover:!border-nimoura-primary hover:!bg-nimoura-primary hover:!text-white"
+            />
           </div>
         </div>
 
@@ -159,7 +161,7 @@ const socials = [
             </li>
             <li>
               <NuxtLink to="/categories" class="transition hover:text-nimoura-accent">
-                دستهبندی محصولات
+              دسته بندی محصولات
               </NuxtLink>
             </li>
             <li>

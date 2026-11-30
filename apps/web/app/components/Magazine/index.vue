@@ -35,6 +35,15 @@ const activeTagSlug = computed(() => (route.query.tag as string) || "");
 const activeSort = ref<"latest" | "popular" | "most_liked">(
   (route.query.sort as any) || "latest"
 );
+const sortOptions = [
+  { label: "جدیدترین مقالات", value: "latest" },
+  { label: "پربازدیدترین‌ها", value: "popular" },
+  { label: "محبوبترین‌ها (بیشترین لایک)", value: "most_liked" },
+];
+
+function onSortChange(value: string) {
+  router.push({ query: { ...route.query, sort: value, page: undefined } });
+}
 
 // ---------- مقاله ویژه (کاور اصلی) ----------
 const { data: featuredData, pending: heroPending }: any = useFetch<{
@@ -164,15 +173,19 @@ function formatDate(date?: string) {
 
           <div class="absolute inset-x-0 bottom-0 p-6 sm:p-12 text-white">
             <div class="flex items-center gap-2 mb-3">
-              <span class="inline-flex items-center gap-1.5 rounded-full bg-nimoura-primary px-3 py-1 text-xs font-bold text-white shadow-xs">
-                ✦ مقاله ویژه سردبیر
-              </span>
-              <span v-if="hero.category?.name" class="rounded-full bg-white/20 px-3 py-1 text-xs font-medium text-white backdrop-blur">
-                {{ hero.category?.name }}
-              </span>
+              <Tag
+                value="مقاله ویژه سردبیر"
+                icon="pi pi-sparkles"
+                class="!rounded-full !bg-nimoura-primary !px-3 !py-1 !text-xs !font-bold !text-white !shadow-xs"
+              />
+              <Tag
+                v-if="hero.category?.name"
+                :value="hero.category.name"
+                class="!rounded-full !bg-white/20 !px-3 !py-1 !text-xs !font-medium !text-white !backdrop-blur"
+              />
             </div>
 
-            <h2 class="max-w-3xl font-display text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight text-white group-hover:text-nimoura-accent transition-colors">
+            <h2 class="max-w-3xl font-modam text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight text-white group-hover:text-nimoura-accent transition-colors">
               {{ hero.title }}
             </h2>
 
@@ -202,7 +215,7 @@ function formatDate(date?: string) {
         <div class="mb-6 flex items-center justify-between">
           <div class="flex items-center gap-3">
             <span class="h-6 w-1 rounded-full bg-nimoura-primary" />
-            <h2 class="font-display text-xl sm:text-2xl font-bold text-nimoura-velvet">
+            <h2 class="font-modam text-xl sm:text-2xl font-bold text-nimoura-velvet">
               پیشنهاد سردبیر
             </h2>
           </div>
@@ -262,7 +275,7 @@ function formatDate(date?: string) {
         <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div class="flex items-center gap-3">
             <span class="h-6 w-1 rounded-full bg-nimoura-primary" />
-            <h2 class="font-display text-xl sm:text-2xl font-bold text-nimoura-velvet">
+            <h2 class="font-modam text-xl sm:text-2xl font-bold text-nimoura-velvet">
               {{ searchQuery ? `نتایج جستجو برای: «${searchQuery}»` : activeCategorySlug ? `مطالب دسته‌بندی` : 'تازه‌ترین مطالب' }}
             </h2>
             <span v-if="articleMeta" class="text-xs text-nimoura-text-400">
@@ -273,28 +286,38 @@ function formatDate(date?: string) {
           <!-- مرتب‌سازی -->
           <div class="flex items-center gap-2">
             <label class="text-xs text-nimoura-text-500">مرتب‌سازی:</label>
-            <select
+            <Select
               v-model="activeSort"
-              class="rounded-xl border border-nimoura-border/50 bg-white px-3 py-1.5 text-xs text-nimoura-text-700 shadow-xs focus:border-nimoura-primary focus:outline-none"
-              @change="router.push({ query: { ...route.query, sort: activeSort, page: undefined } })"
-            >
-              <option value="latest">جدیدترین مقالات</option>
-              <option value="popular">پربازدیدترین‌ها</option>
-              <option value="most_liked">محبوب‌ترین‌ها (بیشترین لایک)</option>
-            </select>
+              :options="sortOptions"
+              option-label="label"
+              option-value="value"
+              aria-label="مرتبسازی مقالات"
+              class="!w-48 !rounded-xl !text-xs"
+              :pt="{
+                root: { class: '!rounded-xl !border-nimoura-border/50 !bg-white !shadow-xs' },
+                dropdown: { class: '!text-nimoura-primary' },
+                label: { class: '!px-3 !py-1.5 !text-xs !font-medium !text-nimoura-text-700' },
+                list: { class: '!rounded-xl !border !border-nimoura-text-100 !bg-white !p-1' },
+                option: {
+                  class: '!rounded-lg !px-3 !py-2 !text-xs !text-nimoura-text-700 data-[p-focused=true]:!bg-nimoura-primary/10 data-[p-selected=true]:!bg-nimoura-primary/10 data-[p-selected=true]:!font-bold data-[p-selected=true]:!text-nimoura-primary',
+                },
+              }"
+              @update:model-value="onSortChange"
+            />
           </div>
         </div>
 
         <!-- فیلتر فعال و دکمه حذف فیلترها -->
         <div v-if="searchQuery || activeCategorySlug || activeTagSlug" class="mb-6 flex items-center gap-2">
-          <button
+          <Button
             type="button"
-            class="inline-flex items-center gap-1.5 rounded-full border border-nimoura-primary/30 bg-white px-3 py-1 text-xs text-nimoura-primary font-medium hover:bg-nimoura-primary hover:text-white transition"
+            icon="pi pi-filter-slash"
+            label="پاک کردن همه فیلترها"
+            size="small"
+            outlined
+            class="!rounded-full !border-nimoura-primary/30 !bg-white !px-3 !py-1 !text-xs !font-medium !text-nimoura-primary transition hover:!bg-nimoura-primary hover:!text-white"
             @click="clearFilters"
-          >
-            <i class="pi pi-filter-slash text-[11px]" />
-            پاک کردن همه فیلترها
-          </button>
+          />
         </div>
 
         <MagazineArticleList

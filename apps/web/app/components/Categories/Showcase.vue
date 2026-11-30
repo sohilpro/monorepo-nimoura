@@ -344,7 +344,7 @@
 </template>
 
 <script setup lang="ts">
-import { createSlug } from '@nimoura/utils';
+import { categoryHref } from '@nimoura/utils';
 import { useCategories } from '~/composables/useCategories';
 import { useCategoryVisuals } from '~/composables/useCategoryVisuals';
 
@@ -452,7 +452,7 @@ const configuredItems = computed(() => {
         badge: item.badge || cat?.badge || visual.meta.badge,
         keywords: item.keywords || cat?.keywords || visual.meta.keywords,
         gradientClass: visual.meta.gradientClass,
-        to: item.link || `/categories/${slug || createSlug(name)}`,
+        to: item.link || categoryHref({ slug, name }, categories.value),
         role: item.role === 'center' ? 'center' : 'ring',
       };
     });
@@ -476,7 +476,7 @@ const configuredCenter = computed(() => {
     badge: raw.badge || cat?.badge || visual.meta.badge,
     keywords: raw.keywords || visual.meta.keywords,
     gradientClass: visual.meta.gradientClass,
-    to: raw.link || `/categories/${slug || createSlug(name)}`,
+    to: raw.link || categoryHref({ slug, name }, categories.value),
   };
 });
 
@@ -566,7 +566,12 @@ const resolvedList = computed(() => {
         badge: item.badge ?? visual.meta.badge,
         keywords: item.keywords ?? visual.meta.keywords,
         gradientClass: visual.meta.gradientClass,
-        to: item.to || `/categories/${item.slug || createSlug(item.name)}`,
+        to:
+          item.to ||
+          categoryHref(
+            { slug: item.slug, name: item.name },
+            categories.value,
+          ),
       };
     });
   }
@@ -595,7 +600,7 @@ const resolvedList = computed(() => {
         badge: visual.meta.badge,
         keywords: visual.meta.keywords,
         gradientClass: visual.meta.gradientClass,
-        to: `/categories/${cat.slug || createSlug(cat.name)}`,
+        to: categoryHref(cat, categories.value),
       };
     });
   }
@@ -611,7 +616,7 @@ const resolvedList = computed(() => {
       badge: item.badge ?? visual.meta.badge,
       keywords: item.keywords ?? visual.meta.keywords,
       gradientClass: visual.meta.gradientClass,
-      to: `/categories/${item.slug || createSlug(item.name)}`,
+      to: categoryHref({ slug: item.slug, name: item.name }, categories.value),
     };
   });
 });

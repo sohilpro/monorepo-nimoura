@@ -241,6 +241,8 @@
 </template>
 
 <script setup lang="ts">
+import { categoryHref } from '@nimoura/utils';
+
 interface Variant {
   id: number;
   value: string;
@@ -319,7 +321,7 @@ const tagGroups = computed(() => {
 const tagLink = (tagId: number) => {
   const category = props.product?.category;
   return category
-    ? `/categories/${category.slug || createSlug(category.name)}?tags=${tagId}`
+    ? `${categoryHref(category)}?tags=${tagId}`
     : "/";
 };
 

@@ -80,11 +80,11 @@
               "
               @click="selectParent(cat)"
             >
-              <component :is="useCategoryIcon(cat.slug)" class="size-[40px]" />
-              <!-- <span style="font-size: 48px; font-family: 'Apple Color Emoji', sans-serif;">
-   🛁
-</span> -->
-              <!-- <img src="https://emojicdn.elk.sh/🛁?style=apple" width="64" height="64" alt="Bathtub"> -->
+              <UtilsCategoryIcon
+                :icon="cat.icon"
+                :slug="cat.slug"
+                size="size-[40px]"
+              />
               <span
                 class="whitespace-nowrap text-[11px] font-medium font-vazir leading-none"
               >
@@ -129,7 +129,7 @@
                   {{ selectedParent.name }}
                 </span>
                 <NuxtLink
-                  :to="`/categories/${selectedParent.slug || createSlug(selectedParent.name)}`"
+                  :to="categoryHref(selectedParent, categories)"
                   class="flex items-center gap-1 text-[12px] no-underline font-vazir"
                   style="color: var(--color-nimoura-primary)"
                   @click="close"
@@ -189,7 +189,7 @@
 
                   <NuxtLink
                     v-else
-                    :to="`/categories/${child.slug || createSlug(child.name)}`"
+                    :to="categoryHref(child, categories)"
                     class="flex w-full items-center justify-between px-4 py-3.5 no-underline transition-colors duration-150 hover-surface"
                     style="color: var(--color-nimoura-text-800)"
                     @click="close"
@@ -225,7 +225,7 @@
                     >
                       <!-- مشاهده همه محصولات دسته‌بندی اصلی -->
                       <NuxtLink
-                        :to="`/categories/${child.slug || createSlug(child.name)}`"
+                        :to="categoryHref(child, categories)"
                         class="mx-2 mt-2 flex items-center gap-1.5 rounded-xl bg-white px-3 py-3 text-[12px] font-vazir font-medium no-underline transition-colors hover:bg-nimoura-base"
                         style="color: var(--color-nimoura-primary)"
                         @click="close"
@@ -239,7 +239,7 @@
                         <NuxtLink
                           v-for="gc in child.children"
                           :key="gc.id"
-                          :to="`/categories/${gc.slug || createSlug(gc.name)}`"
+                          :to="categoryHref(gc, categories)"
                           class="flex items-center gap-2 rounded-xl px-3 py-2.5 no-underline transition-colors duration-150 hover:bg-white"
                           style="color: var(--color-nimoura-text-700)"
                           @click="close"
@@ -298,12 +298,15 @@
 </template>
 
 <script setup lang="ts">
+import { categoryHref } from '@nimoura/utils';
+
 interface Category {
   id: number;
   name: string;
   slug: string;
   parentId: number | null;
-  icon?: string;
+  icon?: string | null;
+  path?: string;
   children: Category[];
 }
 
@@ -353,8 +356,8 @@ function onAccordionLeave(el: HTMLElement) {
 watch(
   () => props.modelValue,
   (open) => {
-    if (open && props.categories?.length && !selectedParent.value) {
-      selectedParent.value = props.categories[0];
+    if (open && !selectedParent.value) {
+      selectedParent.value = props.categories?.[0] ?? null;
     }
     if (!open) {
       openSubId.value = null;

@@ -108,7 +108,7 @@
                 <NuxtLink
                   v-for="item in categoryResult"
                   :key="`cat-${item.id}`"
-                  :to="`/categories/${item.slug || createSlug(item.name)}`"
+                  :to="categoryHref(item, allCategories)"
                   class="inline-flex w-fit items-center justify-center whitespace-nowrap rounded-lg border border-nimoura-border bg-white px-3 py-1.5 text-xs font-medium text-nimoura-text-700 transition-all duration-200 hover:border-nimoura-primary hover:bg-nimoura-base hover:text-nimoura-primary"
                   @click="closeSearch"
                 >
@@ -226,7 +226,7 @@
 </template>
 
 <script setup>
-import { createSlug } from '@nimoura/utils';
+import { categoryHref, createSlug } from '@nimoura/utils';
 
 const router = useRouter();
 const { fetchQuickSearch } = useSearch();
@@ -254,7 +254,7 @@ function trendHref(title) {
   while (stack.length) {
     const node = stack.shift();
     if (node.slug && (node.name === title || node.name?.includes(title))) {
-      return `/categories/${node.slug}`;
+      return categoryHref(node, allCategories.value);
     }
     if (node.children?.length) stack.push(...node.children);
   }

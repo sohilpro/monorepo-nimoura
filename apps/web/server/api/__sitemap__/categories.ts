@@ -1,17 +1,25 @@
 import type { SitemapUrlInput } from "#sitemap/types";
-import { createSlug } from "@nimoura/utils";
+import { categoryHref, decorateCategoryPaths } from "@nimoura/utils";
 import { apiFetch } from "../../utils/apiFetch";
 import { unwrapCollection, type SitemapCategory } from "../../types/sitemap";
 
 export default defineSitemapEventHandler(async (event) => {
-  const response = await apiFetch(event, "/categories", {
-    query: { limit: 100 },
-  });
+  const response = await apiFetch(event, "/categories/tree");
 
-  const categories = unwrapCollection<SitemapCategory>(response as never);
+  const roots = unwrapCollection<SitemapCategory>(response as never);
+  const decorated = decorateCategoryPaths(roots) as SitemapCategory[];
+
+  const categories: SitemapCategory[] = [];
+  const collect = (nodes: SitemapCategory[]) => {
+    for (const node of nodes) {
+      categories.push(node);
+      if (node.children?.length) collect(node.children);
+    }
+  };
+  collect(decorated);
 
   return categories.map((category) => ({
-    loc: `/categories/${category.slug || createSlug(category.name)}`,
+    loc: categoryHref(category),
     changefreq: "weekly",
     priority: 0.8,
     lastmod: category.updatedAt || new Date().toISOString(),

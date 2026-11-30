@@ -10,6 +10,7 @@ export interface CategoryNode {
   name: string;
   slug?: string;
   parent?: CategoryNode | null;
+  path?: string | null;
 }
 
 export function buildCategoryBreadcrumb(
@@ -43,13 +44,19 @@ export function buildCategoryBreadcrumb(
 
   const hasCurrentLabel = Boolean(options?.currentLabel);
 
+  let accumulatedPath = '';
+
   chain.forEach((cat, index) => {
     const isLast = !hasCurrentLabel && index === chain.length - 1;
-    const slug = cat.slug || createSlug(cat.name);
+    const slug = encodeURIComponent(cat.slug || createSlug(cat.name));
+
+    accumulatedPath =
+      cat.path?.trim() ||
+      (accumulatedPath ? `${accumulatedPath}/${slug}` : slug);
 
     items.push({
       label: cat.name || '',
-      href: isLast ? undefined : `${basePath}/${encodeURIComponent(slug)}`,
+      href: isLast ? undefined : `${basePath}/${accumulatedPath}`,
     });
   });
 

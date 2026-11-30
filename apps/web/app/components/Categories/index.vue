@@ -277,7 +277,11 @@ const filterModal = ref(false);
 // کل کامپوننت از نو mount میشه و این مقادیر تازه محاسبه می‌شن) ───────────
 const currentPage = ref(Number(route.query.page) || 1);
 const currentSort = ref<StorefrontSort>(normalizeSort(route.query.sort));
-const slug = route.params.slug as string | undefined;
+// مسیر دستهبندی سلسلهمراتب است؛ آخرین قسمت اسلاگ واقعی دسته است
+const rawSlugParam = route.params.slug;
+const slug = (
+  Array.isArray(rawSlugParam) ? rawSlugParam.at(-1) : rawSlugParam
+) as string | undefined;
 const subSlug = route.params.subSlug as string | undefined;
 const id = (route.params.id ?? route.query.id) as string | undefined;
 

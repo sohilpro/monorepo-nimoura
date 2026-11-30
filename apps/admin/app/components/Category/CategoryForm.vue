@@ -34,7 +34,7 @@
 
             <div v-if="suggestedSlug" class="text-xs text-gray-500 bg-gray-50 p-2.5 rounded-lg">
               پیش‌نمایش آدرس اینترنتی:
-              <span class="font-mono text-brand-600 font-semibold" dir="ltr">/categories/{{ suggestedSlug }}</span>
+              <span class="font-mono text-brand-600 font-semibold" dir="ltr">/categories/{{ suggestedPath }}</span>
             </div>
           </CommonComponentCard>
 
@@ -111,6 +111,17 @@
                 </li>
               </ul>
             </div>
+
+            <!-- آیکون دستهبندی (در کشوی موبایل و منوی دسکتاپ نمایش داده میشود) -->
+            <UtilsFileUploader
+              label="آیکون دستهبندی (SVG، PNG یا WebP)"
+              name="icon"
+              :multiple="false"
+              ownerType="category_icon"
+              v-model="form.icon"
+              :existing="form.icon ? [{ url: form.icon }] : []"
+              @remove-existing="form.icon = ''"
+            />
 
             <!-- برچسب متنی ویژه -->
             <CommonCustomInput
@@ -210,6 +221,7 @@ const form = reactive({
   slug: '',
   parentId: null as number | null,
   image: '',
+  icon: '',
   badge: '',
   showInShowcase: true,
   sortOrder: 0,
@@ -232,6 +244,28 @@ const suggestedSlug = computed(() => {
   return createSlug(form.name);
 });
 
+// پیشنمایش آدرس کامل با درنظرگرفتن تمام والدها
+const suggestedPath = computed(() => {
+  const parts: string[] = [];
+  const seen = new Set<number>();
+  let parent = parentOptions.value.find(
+    (option) => Number(option.id) === Number(form.parentId),
+  );
+
+  while (parent && !seen.has(Number(parent.id))) {
+    seen.add(Number(parent.id));
+    parts.unshift(createSlug(parent.slug || parent.name || ''));
+    const parentId = parent.parent?.id ?? parent.parentId;
+    parent = parentId
+      ? parentOptions.value.find(
+          (option) => Number(option.id) === Number(parentId),
+        )
+      : undefined;
+  }
+
+  return [...parts, suggestedSlug.value].filter(Boolean).join('/');
+});
+
 onMounted(async () => {
   parentOptions.value = await fetchParentOptions(props.categoryId);
 
@@ -242,6 +276,7 @@ onMounted(async () => {
       form.slug = existing.slug || '';
       form.parentId = existing.parent?.id || existing.parentId || null;
       form.image = existing.image || '';
+      form.icon = existing.icon || '';
       form.badge = existing.badge || '';
       form.showInShowcase = existing.showInShowcase !== false;
       form.sortOrder = Number(existing.sortOrder ?? 0);
@@ -268,6 +303,7 @@ async function submitForm() {
     slug: form.slug?.trim() ? createSlug(form.slug) : undefined,
     parentId: form.parentId ? Number(form.parentId) : null,
     image: form.image?.trim() || null,
+    icon: form.icon?.trim() || null,
     badge: form.badge?.trim() || null,
     showInShowcase: Boolean(form.showInShowcase),
     sortOrder: Number(form.sortOrder) || 0,

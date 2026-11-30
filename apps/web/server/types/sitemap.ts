@@ -15,6 +15,7 @@ export interface SitemapCategory {
   name: string;
   slug?: string | null;
   updatedAt?: string | Date | null;
+  children?: SitemapCategory[];
 }
 
 export interface SitemapProduct {

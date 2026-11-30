@@ -160,14 +160,14 @@ watch(
 :deep(.prose-content p) {
   margin-top: 1.25rem;
   margin-bottom: 1.25rem;
-  color: var(--color-nimoura-text-700, #4e4545);
+  color: var(--color-nimoura-text-700, #4a4a4a);
 }
 
 :deep(.prose-content h2) {
   font-family: var(--font-modam, sans-serif);
   font-size: 1.45rem;
   font-weight: 800;
-  color: var(--color-nimoura-velvet, #3b2f45);
+  color: var(--color-nimoura-velvet, #3a3a3a);
   margin-top: 2.75rem;
   margin-bottom: 1rem;
   padding-bottom: 0.5rem;
@@ -182,7 +182,7 @@ watch(
   display: inline-block;
   width: 5px;
   height: 1.2em;
-  background-color: var(--color-nimoura-primary, #b76e79);
+  background-color: var(--color-nimoura-primary, #8a8a8a);
   border-radius: 9999px;
   flex-shrink: 0;
 }
@@ -191,7 +191,7 @@ watch(
   font-family: var(--font-modam, sans-serif);
   font-size: 1.2rem;
   font-weight: 700;
-  color: var(--color-nimoura-velvet, #3b2f45);
+  color: var(--color-nimoura-velvet, #3a3a3a);
   margin-top: 2rem;
   margin-bottom: 0.75rem;
 }
@@ -199,7 +199,7 @@ watch(
 :deep(.prose-content h4) {
   font-size: 1.05rem;
   font-weight: 600;
-  color: var(--color-nimoura-velvet, #3b2f45);
+  color: var(--color-nimoura-velvet, #3a3a3a);
   margin-top: 1.5rem;
   margin-bottom: 0.5rem;
 }
@@ -209,7 +209,6 @@ watch(
   padding-right: 1.5rem;
   margin-top: 1rem;
   margin-bottom: 1rem;
-  space-y: 0.5rem;
 }
 
 :deep(.prose-content ol) {
@@ -217,11 +216,14 @@ watch(
   padding-right: 1.5rem;
   margin-top: 1rem;
   margin-bottom: 1rem;
-  space-y: 0.5rem;
+}
+
+:deep(.prose-content ul > * + *),
+:deep(.prose-content ol > * + *) {
+  margin-block-start: 0.5rem;
 }
 
 :deep(.prose-content li) {
-  margin-bottom: 0.5rem;
   line-height: 1.9;
 }
 
@@ -229,10 +231,10 @@ watch(
   margin: 1.75rem 0;
   padding: 1.25rem 1.5rem;
   background: linear-gradient(to left, rgba(255, 248, 244, 0.8), rgba(217, 198, 226, 0.15));
-  border-right: 4px solid var(--color-nimoura-primary, #b76e79);
+  border-right: 4px solid var(--color-nimoura-primary, #8a8a8a);
   border-radius: 0 1rem 1rem 0;
   font-style: italic;
-  color: var(--color-nimoura-velvet, #3b2f45);
+  color: var(--color-nimoura-velvet, #3a3a3a);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
 }
 
@@ -247,7 +249,7 @@ watch(
 }
 
 :deep(.prose-content a) {
-  color: var(--color-nimoura-primary, #b76e79);
+  color: var(--color-nimoura-primary, #8a8a8a);
   text-decoration: underline;
   text-underline-offset: 4px;
   font-weight: 600;
@@ -255,13 +257,13 @@ watch(
 }
 
 :deep(.prose-content a:hover) {
-  color: var(--color-nimoura-velvet, #3b2f45);
+  color: var(--color-nimoura-velvet, #3a3a3a);
 }
 
 /* جدول‌های مقاله */
 :deep(.nimoura-magazine-table th) {
   background-color: rgba(59, 47, 69, 0.05);
-  color: var(--color-nimoura-velvet, #3b2f45);
+  color: var(--color-nimoura-velvet, #3a3a3a);
   font-weight: 700;
   padding: 0.85rem 1rem;
   border-bottom: 1px solid rgba(196, 196, 196, 0.4);

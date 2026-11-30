@@ -108,72 +108,76 @@ function formatDate(dateStr: string) {
 </script>
 
 <template>
-  <section id="comments-section" class="my-14 rounded-3xl border border-nimoura-border/40 bg-white p-6 sm:p-10 shadow-xs">
+  <section id="comments-section" class="my-14 rounded-3xl border border-nimoura-text-100 bg-white p-6 shadow-[0_8px_30px_rgba(39,33,33,0.05)] sm:p-10">
     <!-- عنوان بخش دیدگاه‌ها -->
-    <div class="mb-8 flex items-center justify-between border-b border-nimoura-border/30 pb-5">
+    <div class="mb-8 flex items-center justify-between border-b border-nimoura-text-100 pb-5">
       <div class="flex items-center gap-3">
-        <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-nimoura-primary/10 text-nimoura-primary">
-          <i class="pi pi-comments text-lg" />
+        <span class="flex size-10 items-center justify-center rounded-2xl bg-nimoura-primary/10 text-nimoura-primary">
+          <i class="pi pi-comments text-lg!" />
         </span>
         <div>
-          <h3 class="font-display text-xl sm:text-2xl font-bold text-nimoura-velvet">
+          <h3 class="font-display text-xl font-bold text-nimoura-velvet sm:text-2xl">
             دیدگاه‌ها و پرسش‌های کاربران
           </h3>
-          <p class="text-xs text-nimoura-text-500 mt-0.5">
+          <p class="mt-0.5 text-xs text-nimoura-text-500">
             تجربه یا نظر خود را درباره این مقاله با دیگران در میان بگذارید
           </p>
         </div>
       </div>
-      <span class="rounded-full bg-nimoura-base px-3.5 py-1 text-xs font-bold text-nimoura-primary border border-nimoura-border/40">
+      <span class="rounded-full border border-nimoura-text-100 bg-nimoura-base px-3.5 py-1 font-modam text-xs font-bold text-nimoura-primary">
         {{ comments.length }} نظر
       </span>
     </div>
 
     <!-- فرم ثبت نظر -->
-    <div id="comment-form" class="mb-12 rounded-2xl bg-nimoura-base/50 p-5 sm:p-6 border border-nimoura-border/40">
+    <div id="comment-form" class="mb-12 rounded-2xl border border-nimoura-text-100 bg-nimoura-base/50 p-5 sm:p-6">
       <div v-if="replyingToName" class="mb-4 flex items-center justify-between rounded-xl bg-nimoura-primary/10 px-4 py-2 text-xs text-nimoura-velvet">
         <span>
           در پاسخ به <strong>{{ replyingToName }}</strong>
         </span>
-        <button type="button" class="text-nimoura-primary font-bold hover:underline" @click="cancelReply">
-          انصراف
-        </button>
+        <Button
+          label="انصراف"
+          text
+          size="small"
+          class="!px-2 !py-1 !text-xs !font-bold !text-nimoura-primary hover:!bg-nimoura-primary/10"
+          @click="cancelReply"
+        />
       </div>
 
-      <h4 class="font-display text-sm font-bold text-nimoura-velvet mb-4">
+      <h4 class="font-display mb-4 text-sm font-bold text-nimoura-velvet">
         {{ replyingToName ? 'ارسال پاسخ شما' : 'دیدگاه خود را بنویسید' }}
       </h4>
 
-      <form @submit.prevent="handleSubmit" class="space-y-4">
+      <form class="space-y-4" @submit.prevent="handleSubmit">
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label class="block text-xs font-medium text-nimoura-text-600 mb-1.5">نام و نام‌خانوادگی *</label>
-            <input
+            <label class="mb-1.5 block text-xs font-medium text-nimoura-text-600">نام و نام‌خانوادگی *</label>
+            <InputText
               v-model="form.name"
               type="text"
               placeholder="مثلاً: سارا احمدی"
-              class="w-full rounded-xl border border-nimoura-border/60 bg-white px-3.5 py-2.5 text-xs text-nimoura-velvet shadow-xs focus:border-nimoura-primary focus:outline-none focus:ring-1 focus:ring-nimoura-primary"
+              class="!h-11 !w-full !rounded-xl !border !border-nimoura-text-100 !bg-white !px-3.5 !py-2.5 !text-xs !text-nimoura-text-900 !shadow-none placeholder:!text-nimoura-text-400 focus:!border-nimoura-primary focus:!bg-white focus:!ring-4 focus:!ring-nimoura-primary/10"
             />
           </div>
           <div>
-            <label class="block text-xs font-medium text-nimoura-text-600 mb-1.5">ایمیل (نمایش داده نمی‌شود) *</label>
-            <input
+            <label class="mb-1.5 block text-xs font-medium text-nimoura-text-600">ایمیل (نمایش داده نمی‌شود) *</label>
+            <InputText
               v-model="form.email"
               type="email"
               dir="ltr"
               placeholder="name@example.com"
-              class="w-full rounded-xl border border-nimoura-border/60 bg-white px-3.5 py-2.5 text-xs text-nimoura-velvet shadow-xs text-left focus:border-nimoura-primary focus:outline-none focus:ring-1 focus:ring-nimoura-primary"
+              class="!h-11 !w-full !rounded-xl !border !border-nimoura-text-100 !bg-white !px-3.5 !py-2.5 !text-left !text-xs !text-nimoura-text-900 !shadow-none placeholder:!text-nimoura-text-400 focus:!border-nimoura-primary focus:!bg-white focus:!ring-4 focus:!ring-nimoura-primary/10"
             />
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-medium text-nimoura-text-600 mb-1.5">متن دیدگاه شما *</label>
-          <textarea
+          <label class="mb-1.5 block text-xs font-medium text-nimoura-text-600">متن دیدگاه شما *</label>
+          <Textarea
             v-model="form.content"
             rows="3"
             placeholder="تجربه یا سوال خود را اینجا بنویسید..."
-            class="w-full rounded-xl border border-nimoura-border/60 bg-white p-3.5 text-xs text-nimoura-velvet leading-relaxed shadow-xs focus:border-nimoura-primary focus:outline-none focus:ring-1 focus:ring-nimoura-primary"
+            class="!w-full !rounded-xl !border !border-nimoura-text-100 !bg-white !p-3.5 !text-xs !leading-relaxed !text-nimoura-text-900 !shadow-none placeholder:!text-nimoura-text-400 focus:!border-nimoura-primary focus:!bg-white focus:!ring-4 focus:!ring-nimoura-primary/10"
           />
         </div>
 
@@ -181,73 +185,73 @@ function formatDate(dateStr: string) {
           <span class="text-[11px] text-nimoura-text-400">
             * نظر شما پس از بررسی توسط تیم تحریریه منتشر خواهد شد.
           </span>
-          <button
+          <Button
             type="submit"
-            :disabled="submitting"
-            class="inline-flex items-center gap-2 rounded-xl bg-nimoura-primary px-5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-nimoura-primary/90 disabled:opacity-50"
-          >
-            <i v-if="submitting" class="pi pi-spin pi-spinner text-xs" />
-            <i v-else class="pi pi-send text-xs" />
-            ثبت دیدگاه
-          </button>
+            label="ثبت دیدگاه"
+            icon="pi pi-send"
+            icon-pos="left"
+            :loading="submitting"
+            class="!rounded-xl !border-nimoura-primary !bg-nimoura-primary !px-5 !py-2.5 !text-xs !font-bold !text-white !shadow-[0_6px_18px_rgba(183,110,121,0.25)] transition-all hover:!bg-nimoura-primary/90 disabled:!opacity-55"
+          />
         </div>
       </form>
     </div>
 
     <!-- لیست دیدگاه‌های تایید شده -->
     <div v-if="pending" class="space-y-4 py-4">
-      <PSkeleton height="90px" class="!rounded-2xl" />
-      <PSkeleton height="90px" class="!rounded-2xl" />
+      <Skeleton height="90px" class="!rounded-2xl !bg-nimoura-text-100/60" />
+      <Skeleton height="90px" class="!rounded-2xl !bg-nimoura-text-100/60" />
     </div>
 
     <div v-else-if="comments.length > 0" class="space-y-6">
       <div
         v-for="comment in comments"
         :key="comment.id"
-        class="rounded-2xl border border-nimoura-border/30 bg-nimoura-base/20 p-4 sm:p-5"
+        class="rounded-2xl border border-nimoura-text-100 bg-nimoura-base/20 p-4 sm:p-5"
       >
         <!-- کاربر اصلی -->
         <div class="flex items-start justify-between">
           <div class="flex items-center gap-3">
-            <div class="flex h-9 w-9 items-center justify-center rounded-full bg-nimoura-primary/15 font-bold text-nimoura-primary text-xs">
+            <div class="flex size-9 items-center justify-center rounded-full bg-nimoura-primary/15 font-modam text-xs font-bold text-nimoura-primary">
               {{ comment.name.charAt(0) }}
             </div>
             <div>
-              <p class="font-display text-xs sm:text-sm font-bold text-nimoura-velvet">{{ comment.name }}</p>
-              <span class="text-[11px] text-nimoura-text-400">{{ formatDate(comment.createdAt) }}</span>
+              <p class="font-display text-xs font-bold text-nimoura-velvet sm:text-sm">{{ comment.name }}</p>
+              <span class="font-modam text-[11px] text-nimoura-text-400">{{ formatDate(comment.createdAt) }}</span>
             </div>
           </div>
-          <button
-            type="button"
-            class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium text-nimoura-primary hover:bg-nimoura-primary/10 transition"
+          <Button
+            label="پاسخ"
+            icon="pi pi-reply"
+            text
+            size="small"
+            class="!gap-1 !rounded-lg !px-2.5 !py-1 !text-[11px] !font-medium !text-nimoura-primary hover:!bg-nimoura-primary/10"
             @click="setReply(comment)"
-          >
-            <i class="pi pi-reply text-[10px]" />
-            پاسخ
-          </button>
+          />
         </div>
 
-        <p class="mt-3 text-xs sm:text-sm leading-relaxed text-nimoura-text-700 whitespace-pre-line">
+        <p class="mt-3 whitespace-pre-line text-xs leading-relaxed text-nimoura-text-700 sm:text-sm">
           {{ comment.content }}
         </p>
 
         <!-- پاسخ‌های مرتبط -->
-        <div v-if="comment.replies && comment.replies.length > 0" class="mt-4 space-y-3 mr-4 border-r-2 border-nimoura-primary/30 pr-4">
+        <div v-if="comment.replies && comment.replies.length > 0" class="mr-4 mt-4 space-y-3 border-r-2 border-nimoura-primary/30 pr-4">
           <div
             v-for="reply in comment.replies"
             :key="reply.id"
-            class="rounded-xl bg-white p-3.5 border border-nimoura-border/30 shadow-xs"
+            class="rounded-xl border border-nimoura-text-100 bg-white p-3.5 shadow-xs"
           >
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
-                <span class="inline-flex items-center gap-1 rounded-full bg-nimoura-velvet px-2 py-0.5 text-[10px] font-bold text-white">
-                  پاسخ مدیر
-                </span>
+                <Tag
+                  value="پاسخ مدیر"
+                  class="!rounded-full !border-0 !bg-nimoura-velvet !px-2 !py-0.5 !text-[10px] !font-bold !text-white"
+                />
                 <span class="text-xs font-bold text-nimoura-velvet">{{ reply.name }}</span>
               </div>
-              <span class="text-[10px] text-nimoura-text-400">{{ formatDate(reply.createdAt) }}</span>
+              <span class="font-modam text-[10px] text-nimoura-text-400">{{ formatDate(reply.createdAt) }}</span>
             </div>
-            <p class="mt-2 text-xs leading-relaxed text-nimoura-text-600 whitespace-pre-line">
+            <p class="mt-2 whitespace-pre-line text-xs leading-relaxed text-nimoura-text-600">
               {{ reply.content }}
             </p>
           </div>
@@ -255,7 +259,7 @@ function formatDate(dateStr: string) {
       </div>
     </div>
 
-    <div v-else class="text-center py-10 text-xs sm:text-sm text-nimoura-text-400">
+    <div v-else class="py-10 text-center text-xs text-nimoura-text-400 sm:text-sm">
       هنوز نظری برای این مقاله ثبت نشده است. شما اولین نفری باشید که نظر خود را به اشتراک می‌گذارد!
     </div>
   </section>

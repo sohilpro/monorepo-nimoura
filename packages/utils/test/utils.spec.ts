@@ -10,6 +10,10 @@ import {
   generateOrderCode,
   calculateShipping,
   buildCategoryBreadcrumb,
+  buildCategoryPath,
+  categoryHref,
+  decorateCategoryPaths,
+  findCategoryPath,
   nearestPersianColorName,
 } from '../src';
 
@@ -105,6 +109,62 @@ describe('breadcrumb builder', () => {
 
     const breadcrumbs = buildCategoryBreadcrumb(nodeB);
     expect(breadcrumbs.length).toBeGreaterThan(0);
+  });
+
+  it('builds nested hrefs for every ancestor', () => {
+    const root = { id: 1, name: 'آرایشی', slug: 'makeup' };
+    const sub = { id: 2, name: 'چشم', slug: 'eye-makeup', parent: root };
+    const leaf = { id: 3, name: 'ریمل', slug: 'mascara', parent: sub };
+
+    const breadcrumbs = buildCategoryBreadcrumb(leaf);
+    expect(breadcrumbs[1].href).toBe('/categories/makeup');
+    expect(breadcrumbs[2].href).toBe('/categories/makeup/eye-makeup');
+    expect(breadcrumbs[3].href).toBeUndefined();
+  });
+});
+
+describe('category path helpers', () => {
+  const tree = [
+    {
+      id: 1,
+      name: 'لوازم آرایشی',
+      slug: 'makeup',
+      children: [
+        {
+          id: 2,
+          name: 'آرایش چشم',
+          slug: 'eye-makeup',
+          children: [{ id: 3, name: 'ریمل', slug: 'mascara' }],
+        },
+      ],
+    },
+  ];
+
+  it('builds a path from the parent chain', () => {
+    const leaf = {
+      id: 3,
+      name: 'ریمل',
+      slug: 'mascara',
+      parent: { id: 2, name: 'آرایش چشم', slug: 'eye-makeup' },
+    };
+    expect(buildCategoryPath(leaf)).toBe('eye-makeup/mascara');
+  });
+
+  it('finds and decorates nested paths in a tree', () => {
+    expect(findCategoryPath(tree, 3)).toBe('makeup/eye-makeup/mascara');
+
+    const decorated = decorateCategoryPaths(tree);
+    expect(decorated[0].path).toBe('makeup');
+    expect(decorated[0].children?.[0].path).toBe('makeup/eye-makeup');
+    expect(categoryHref(decorated[0].children?.[0].children?.[0])).toBe(
+      '/categories/makeup/eye-makeup/mascara',
+    );
+  });
+
+  it('falls back to a tree lookup for flat category results', () => {
+    expect(categoryHref({ id: 3, slug: 'mascara' }, tree)).toBe(
+      '/categories/makeup/eye-makeup/mascara',
+    );
   });
 });
 

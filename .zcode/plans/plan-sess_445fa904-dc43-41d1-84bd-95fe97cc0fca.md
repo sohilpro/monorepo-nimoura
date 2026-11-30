@@ -1,24 +1,24 @@
 ## Context
-سه خواستهٔ جداگانه: (۱) استپر چکاوت در موبایل زیبا و کاملاً رسپانسیو شود، (۲) خطای «نمی‌توانید از کد معرف خودتان استفاده کنید» هنگام ورود به چکاوت رفع شود، (۳) واریانت انتخابشده محصول در لیست سبد و خلاصه چکاوت نمایش داده شود (مینی کارت هدر وجود ندارد؛ مینی کارت ۳بعدی هم اصلاح کوچک میگیرد).
+بخش مجله در `apps/web` فعلاً ترکیبی از Tailwind، المانهای بومی (`select`، `input`، `textarea`، `button`) و پیادهسازی دستی FAQ/TOC است؛ تنها مقدار کمی PrimeVue (Skeleton/Paginator/InputText در Newsletters) دارد. هدف: بازسازی کامل صفحه ایندکس مجله و صفحات مرتبط با PrimeVue و پالت/design tokenهای Nimoura — دراپداون، کارتها، دکمهها، تگها، فیلترها و آکاردئونها همگی PrimeVue، بدون کلاس متفرقه یا hex خام. فقط وب؛ پنل ادمین magazine دستنخورده میماند.
 
-## ۱. CheckoutStepper — طراحی مجدد موبایل
-فایل: [CheckoutStepper.vue](/c/Users/sohilpro/Desktop/nimoura/monorepo-nimoura/apps/web/app/components/Cart/index.vue) مسیر دقیق: `apps/web/app/components/Cart/CheckoutStepper.vue`.
-- موبایل: `ol` به `grid grid-cols-3` با سه دایرهٔ `size-9 xs:size-10` و **عنوان کوتاه همیشه قابل مشاهده** (سبد / ارسال / پرداخت) زیر هر دایره — برخلاف فعلی که متن کاملاً `hidden sm:block` است. از `xs`/`xxs` و `min-[360px]` برای مقیاسدهی استفاده میشود تا در ۳۶۰px بدون overflow بماند.
-- خطوط رابط: `absolute` پشت دایرهها با `inset-inline-start/end` (سازگار با RTL)، ضخامت `h-0.5` و رنگ حالتdone/active؛ در `sm:` به حالت inline `flex-1` فعلی برگشت میکند. الگو از [OrderDetail.vue](/c/Users/sohilpro/Desktop/nimoura/monorepo-nimoura/apps/web/app/components/Profile/OrderDetail.vue) (استپر وضعیت) گرفته میشود.
-- دسکتاپ (`sm:`): برچسب کامل + hint، `truncate` روی هر دو، چیدمان افقی و فاصلهٔ فعلی حفظ میشود.
-- دسترسپذیری: `aria-current="step"`، `aria-label` شامل نام مرحله ووضعیت، numerals با `font-vazir` (Vazirmatn-FD)، `focus-visible:ring`، حذف `cursor-default` بیاثر؛ props/emits و منطق `goToStep` تغییری نمیکند.
+## تغییرات
 
-## ۲. رفع خطای کد معرف خودکار
-علت: کوکی ۳۰روزه `nimoura_ref` (از لینک دعوت خود کاربر) در `onMounted` چکاوت دوباره اعتبارسنجی میشود و بکند در [loyalty.service.ts:941](/c/Users/sohilpro/Desktop/nimoura/monorepo-nimoura/apps/api/src/modules/loyalty/loyalty.service.ts) خطای ۴۰۰ میدهد؛ حذف کد از state هم کوکی را پاک نمیکند.
-- **بکند**: حالت «کد متعلق به خود کاربر» بجای throw یک نتیجهٔ خنثی `{ valid:false, discount:0, reason:'SELF_CODE', code }` برگرداند (سایر خطاها مثل کد نامعتبر/حداقل مبلغ همانند قبل میمانند). [order.service.ts:230](/c/Users/sohilpro/Desktop/nimoura/monorepo-nimoura/apps/api/src/modules/orders/order.service.ts) فقط وقتی `valid` بود تخفیف و `registerReferral` را اعمال کند — همان الگوی quiet-skip در `registerReferral`.
-- **فرانت**: [useReferral.ts:164](/c/Users/sohilpro/Desktop/nimoura/monorepo-nimoura/apps/web/app/composables/useReferral.ts) پاسخ خنثی را بدون `message` برگرداند؛ [Checkout.vue:294](/c/Users/sohilpro/Desktop/nimoura/monorepo-nimoura/apps/web/app/components/Cart/Checkout.vue) در `onMounted` کد ذخیرهشده را با `info.referralCode` مقایسه کند، اگر متعلق به自身 است کوکی/localStorage/state/discount را خاموش کرده و اعتبارسنجی نکند؛ `removeReferralCode()` هم کوکی و localStorage را پاک کند. به این ترتیب نه خطای ورود، نه خطای هنگام پرداخت، و نه تکرار آن رخ میدهد.
+### کامپوننتهای اصلی مجله
+- `app/components/Magazine/index.vue`: دراپدون مرتبسازی `select` → `<Select>`PrimeVue (گزینههای latest/popular/most_liked، همان push به route.query و reset page)؛ دکمه پاکسازی فیلتر → `<Button text>`؛ glor hero/picks/grid از طریق Article/Card بازنویسی؛ لودینگ `<Skeleton>`؛ SEO/useHead و `useArticleList` دستنخورده.
+- `app/components/Magazine/Header.vue`: جستجو → `<InputText>`، دکمه پاکسازی → `<Button icon>`، چیپهای دستهبندی → `<SelectButton>` (همان رفتار `selectCategory` و query)، تگ فعال → `<Tag>`؛ debounce 350ms و cart counter حفظ شوند.
+- `app/components/Magazine/Article/Card.vue`: طبق تأیید شما، خود کارت → `<Card>` PrimeVue با `:pt` و utility overrideها، بج/وضعیت → `<Tag>`، لودینگ → `<Skeleton>`؛ NuxtLink کامل، prop `size`، `formatImageUrl` و تاریخ fa-IR حفظ شوند. الگو: [AddressFormDialog.vue](/c/Users/sohilpro/Desktop/nimoura/monorepo-nimoura/apps/web/app/components/Profile/Address/AddressFormDialog.vue) و [PriceBox.vue](/c/Users/sohilpro/Desktop/nimoura/monorepo-nimoura/apps/web/app/components/Product/DetailSingle/PriceBox.vue).
+- `app/components/Magazine/Article/List.vue`: `<Paginator>` با `:pt`/classeهای polished (الگو [Categories/Utils/Pagination.vue](/c/Users/sohilpro/Desktop/nimoura/monorepo-nimoura/apps/web/app/components/Categories/Utils/Pagination.vue)) + `<Skeleton>` + دکمه خالی بودن؛ emit `page-change` همانند قبل (صفحه صدارت闸 PrimeVue +1).
+- `app/components/Magazine/Article/Comments.vue`: `InputText` (نام و ایمیل)، `Textarea`، `Button` (ارسال/پاسخ/انصراف)، `Tag` برای «پاسخ مدیر»، `Skeleton`؛ فرم، validation، toast و POST `/api/magazine/comments` بدون تغییر.
+- `app/components/Magazine/Article/FaqAccordion.vue`: آکاردئون دستی → `<Accordion>/<AccordionPanel>/<AccordionHeader>/<AccordionContent>`؛ JSON-LD FAQPage و `useHead` حفظ شوند.
+- `app/components/Magazine/Article/Toc.vue`: دکمهها → `<Button text>`، حذف scoped CSS و `#e2d9d9` به نفع utility `scrollbar-hide`؛ activeId و IntersectionObserver حفظ.
+- `app/components/Magazine/Article/ContentRenderer.vue`: چون محتوای خام CMS است، استایل `:deep()` لازم میماند ولی فقط با tokenهای Nimoura (بدون hex fallbacks)، خاصیت نامعتبر `space-y` حذف میشود؛ جدولها همان ساختار میمانند.
+- `app/components/Magazine/NewsletterBox.vue` و `Footer.vue`: پالایش PrimeVue (InputText/Button/Tag)؛ `CategorySideBar.vue` بلااستفاده دستنخورده میماند.
 
-## ۳. نمایش واریانت انتخابشده
-علت: بکند در `CartService.getCartByUser` فقط موجودیت خام واریانت را برمیگرداند (`alt`/`value` ندارد) و چیپ فعلی [Cart/index.vue:104](/c/Users/sohilpro/Desktop/nimoura/monorepo-nimoura/apps/web/app/components/Cart/index.vue) عملاً هیچوقت پر نمیشود.
-- helper وب [`variant-display.ts`](/c/Users/sohilpro/Desktop/nimoura/monorepo-nimoura/apps/admin/app/utils/variant-display.ts) (نسخهٔ ادمین) را در `apps/web/app/utils/variant-display.ts` قرار دهیم تا auto-import شود: از `alt` یا `attributeValues[].value` و `colorHex` برچسب و رنگ استخراج میکند.
-- [useCartSummary.ts](/c/Users/sohilpro/Desktop/nimoura/monorepo-nimoura/apps/web/app/composables/useCartSummary.ts) فیلدهای `variantLabel` / `variantColorHex` / `variantKind` را به آیتم اضافه کند.
-- `Cart/index.vue`: چیپ فعلی را با `variantLabel` + نقطهٔ رنگی جایگزین کنیم؛ `Cart/Checkout.vue`: خط `variantLabel` زیر عنوان محصول در خلاصه سفارش؛ `Shop3d/MiniCart.vue` / `useShopCart.ts`: همان helper را استفاده کند تا متن از قبل موجودش پر شود. تغییری در payload سفارش یا منطق add/remove quantity نمیدهیم.
+### صفحه article و پوسته
+- `app/pages/magazine/[slug].vue`: دکمههای لایک/اشتراک/کپی و feedback انتهایی → `<Button>`، تگها → `<Tag>`، Removal hexarity arbitrary (`#0088cc`, `#25D366`) به توکنها؛ reading progress، TOC tracking، like/share، JSON-LD، SEO و related slider بدون تغییر.
+- `app/pages/magazine/index.vue`، `category/[slug].vue`، `app/layouts/magazine.vue`: فقط wrapper/layout، دستنخورده میمانند مگر نیاز جزئی به class.
 
 ## Verification
-- کامپایل SFCها، `nuxi typecheck` در web (فقط خطاهای جدید مربوط به این فایلها)، `npm test --workspace=@nimoura/api` و buildهای web/api.
-- بررسی دستی: استپر در عرض ۳۶۰px و دسکتاپ (اسکرینشات مرورگر در صورت در دسترس بودن)، ورود به چکاوت با کوکی کد معرف خود → بدون toast خطا، و آیتم واریانتدار در cart/چکاوت → برچسب رنگ/تنوع نمایش داده شود (در صورت نبود نشست احراز هویت صراحتاً اعلام میشود).
+- کامپایل تمام SFCها، `nuxi typecheck` در web (فقط خطاهای جدید مجله)، `npm run build --workspace=apps/web`.
+- بررسی صفحات /magazine و یک article واقعی در مرورگر (عمومیاند)؛ در صورت نبود دیتای API حداقل ساختار رندرشده بررسی میشود.
+- اطمینان از باقی نماندن `<select>`/`<input>` بومی، scoped CSS (بجز ContentRenderer)، hex خام و کلاس متفرقه در فایلهای مجله.

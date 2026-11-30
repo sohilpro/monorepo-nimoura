@@ -120,7 +120,7 @@
 </template>
 
 <script setup lang="ts">
-import { createSlug } from '@nimoura/utils';
+import { categoryHref as buildCategoryHref, createSlug } from '@nimoura/utils';
 import type { ProductTab } from '~/components/Utils/ProductSliderTabs.vue';
 
 const { categories } = useCategories();
@@ -145,7 +145,7 @@ function findCategoryNode(idOrName: number | string): { id: number; name: string
 function categoryHref(id: number, fallbackName: string): string {
   const match = findCategoryNode(fallbackName) ?? findCategoryNode(id);
   if (match?.slug) {
-    return `/categories/${encodeURIComponent(match.slug)}`;
+    return buildCategoryHref(match, categories.value);
   }
   return `/categories/${id}/${createSlug(fallbackName)}`;
 }

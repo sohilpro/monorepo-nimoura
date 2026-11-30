@@ -38,11 +38,12 @@
                 <div
                   class="w-58.75 shrink-0 bg-gray-50/80 p-4 border-l border-gray-100 overflow-y-auto flex flex-col gap-1"
                 >
-                  <div
+                  <NuxtLink
                     v-for="mainCat in categories"
                     :key="mainCat.id"
+                    :to="categoryHref(mainCat)"
                     @mouseenter="activeMegaTab = mainCat.id"
-                    class="flex items-center justify-between p-3 rounded-lg cursor-pointer transition-all font-medium"
+                    class="flex items-center justify-between p-3 rounded-lg cursor-pointer transition-all font-medium no-underline"
                     :class="
                       activeMegaTab === mainCat.id
                         ? 'bg-gray-50 text-nimoura-primary shadow-sm'
@@ -50,11 +51,11 @@
                     "
                   >
                     <span class="flex items-center gap-2">
-                      <span
-                        v-if="mainCat.icon"
-                        :class="mainCat.icon"
-                        class="text-sm"
-                      ></span>
+                      <UtilsCategoryIcon
+                        :icon="mainCat.icon"
+                        :slug="mainCat.slug"
+                        size="size-4"
+                      />
                       {{ mainCat.name }}
                     </span>
                     <span
@@ -65,7 +66,7 @@
                           : 'text-nimoura-text-400'
                       "
                     ></span>
-                  </div>
+                  </NuxtLink>
                 </div>
 
                 <!-- ستون چپ مگامنو (زیرمجموعه‌ها) -->
@@ -80,7 +81,7 @@
                       class="flex flex-col gap-3"
                     >
                       <NuxtLink
-                        :to="`/categories/${subCat.slug || createSlug(subCat.name)}`"
+                        :to="categoryHref(subCat, categories)"
                         class="font-bold text-gray-900 border-r-2 border-nimoura-primary pr-2 hover:text-nimoura-primary transition-colors"
                       >
                         {{ subCat.name }}
@@ -90,7 +91,7 @@
                         <NuxtLink
                           v-for="child in subCat.children"
                           :key="child.id"
-                          :to="`/categories/${child.slug || createSlug(child.name)}`"
+                          :to="categoryHref(child, categories)"
                           class="text-sm text-gray-500 hover:text-nimoura-primary transition-colors"
                         >
                           {{ child.name }}
@@ -128,6 +129,7 @@
 
 <script setup>
 import ProgressSpinner from "primevue/progressspinner";
+import { categoryHref } from '@nimoura/utils';
 
 const { categories, pending } = useCategories();
 const activeMegaTab = ref(null);

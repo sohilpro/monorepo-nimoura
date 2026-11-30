@@ -60,10 +60,12 @@ async function subscribe() {
     <div class="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-nimoura-accent/25 blur-3xl" />
 
     <div class="relative mx-auto max-w-lg">
-      <div class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-nimoura-accent mb-2">
-        <i class="pi pi-sparkles text-xs" />
-        <span>مجله تخصصی و خبرنامه نیمورا</span>
-      </div>
+      <Tag
+        icon="pi pi-sparkles"
+        value="مجله تخصصی و خبرنامه نیمورا"
+        severity="secondary"
+        class="!mb-2 !rounded-full !border-0 !bg-white/10 !px-3 !py-1 !text-xs !font-semibold !text-nimoura-accent"
+      />
       <h2 class="mt-2 font-display text-3xl font-bold text-white sm:text-4xl font-vazir">
         تخفیف‌های اختصاصی و تازه‌های زیبایی
       </h2>
@@ -72,24 +74,28 @@ async function subscribe() {
       </p>
 
       <form v-if="!submitted" class="mt-7 flex flex-col gap-3 sm:flex-row" @submit.prevent="subscribe">
-        <PInputText
+        <InputText
           v-model="contact"
           type="text"
           dir="ltr"
           required
           placeholder="شماره موبایل یا ایمیل شما"
-          class="!bg-white/10 !border-white/20 !text-white flex-1 placeholder:!text-white/40 placeholder:!text-right"
+          class="!flex-1 !rounded-xl !border-white/20 !bg-white/10 !px-4 !py-3 !text-white placeholder:!text-right placeholder:!text-white/40 focus:!border-nimoura-accent focus:!ring-2 focus:!ring-nimoura-accent/20"
         />
-        <PButton
+        <Button
           type="submit"
           :label="loading ? 'در حال ثبت...' : 'عضویت در خبرنامه'"
           :disabled="loading || !contact.trim()"
-          class="!bg-nimoura-accent !border-nimoura-accent !text-nimoura-velvet !font-bold sm:w-40"
+          class="!rounded-xl !border-nimoura-accent !bg-nimoura-accent !px-5 !py-3 !font-bold !text-nimoura-velvet hover:!border-white hover:!bg-white hover:!text-nimoura-velvet sm:!w-40"
         />
       </form>
-      <div v-else class="mt-7 flex items-center justify-center gap-2 text-sm font-semibold text-emerald-300 bg-white/10 py-3 rounded-2xl">
-        <i class="pi pi-check-circle text-lg" />
-        <span>عضویت شما با موفقیت ثبت شد! منتظر شگفتانه‌های ما باشید.</span>
+      <div v-else class="mt-7 flex items-center justify-center rounded-2xl bg-white/10 py-3">
+        <Tag
+          icon="pi pi-check-circle"
+          value="عضویت شما با موفقیت ثبت شد! منتظر شگفتانه‌های ما باشید."
+          severity="success"
+          class="!border !border-nimoura-success/30 !bg-nimoura-success/15 !px-4 !py-1.5 !text-sm !font-semibold !text-nimoura-accent"
+        />
       </div>
     </div>
   </section>

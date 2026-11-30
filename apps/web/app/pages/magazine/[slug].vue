@@ -290,18 +290,18 @@ function formatDate(dateStr?: string) {
 
         <!-- برچسب دسته‌بندی و ویژه -->
         <div class="flex flex-wrap items-center gap-2 mb-4">
-          <span
+          <Tag
             v-if="article.category?.name"
-            class="rounded-full bg-nimoura-primary/10 px-3.5 py-1 text-xs font-bold text-nimoura-primary"
-          >
-            {{ article.category.name }}
-          </span>
-          <span
+            :value="article.category.name"
+            severity="secondary"
+            class="!rounded-full !border-0 !bg-nimoura-primary/10 !px-3.5 !py-1 !text-xs !font-bold !text-nimoura-primary"
+          />
+          <Tag
             v-if="article.isFeatured"
-            class="rounded-full bg-nimoura-accent/40 px-3 py-1 text-xs font-semibold text-nimoura-velvet"
-          >
-            ✦ پیشنهاد ویژه
-          </span>
+            value="✦ پیشنهاد ویژه"
+            severity="warn"
+            class="!rounded-full !border-0 !bg-nimoura-accent/40 !px-3 !py-1 !text-xs !font-semibold !text-nimoura-velvet"
+          />
         </div>
 
         <!-- تیتر اصلی مقاله (H1) -->
@@ -344,50 +344,53 @@ function formatDate(dateStr?: string) {
           <!-- دکمه‌های تعاملی لایک و اشتراک‌گذاری -->
           <div class="flex items-center gap-2">
             <!-- دکمه لایک -->
-            <button
+            <Button
               type="button"
-              class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition shadow-xs"
+              :icon="hasLiked ? 'pi pi-heart-fill' : 'pi pi-heart'"
+              :label="String(likeCount)"
+              severity="secondary"
+              :disabled="liking"
+              class="!inline-flex !items-center !gap-1.5 !rounded-full !px-3.5 !py-1.5 !text-xs !font-bold !shadow-xs"
               :class="
                 hasLiked
-                  ? 'bg-rose-500 text-white'
-                  : 'bg-white text-nimoura-text-600 border border-nimoura-border/50 hover:border-rose-300 hover:text-rose-500'
+                  ? '!border-nimoura-primary !bg-nimoura-primary !text-white'
+                  : '!border-nimoura-border/50 !bg-white !text-nimoura-text-600 hover:!border-nimoura-primary hover:!bg-nimoura-primary/5 hover:!text-nimoura-primary'
               "
-              :disabled="liking"
               @click="toggleLike"
-            >
-              <i :class="hasLiked ? 'pi pi-heart-fill' : 'pi pi-heart'" />
-              <span>{{ likeCount }}</span>
-            </button>
+            />
 
-            <!-- دکمه اشتراک‌گذاری تلگرام -->
-            <button
+            <!-- دکمه اشتراک گذاری تلگرام -->
+            <Button
               type="button"
-              class="flex h-8 w-8 items-center justify-center rounded-full bg-white text-nimoura-text-600 border border-nimoura-border/50 hover:bg-[#0088cc] hover:text-white hover:border-[#0088cc] transition shadow-xs"
+              icon="pi pi-telegram"
+              severity="secondary"
               title="اشتراک در تلگرام"
+              aria-label="اشتراک در تلگرام"
+              class="!inline-flex !size-8 !items-center !justify-center !rounded-full !border-nimoura-border/50 !bg-white !p-0 !text-xs !text-nimoura-text-600 !shadow-xs hover:!border-nimoura-primary hover:!bg-nimoura-primary hover:!text-white"
               @click="shareTelegram"
-            >
-              <i class="pi pi-telegram text-xs" />
-            </button>
+            />
 
             <!-- دکمه اشتراک واتساپ -->
-            <button
+            <Button
               type="button"
-              class="flex h-8 w-8 items-center justify-center rounded-full bg-white text-nimoura-text-600 border border-nimoura-border/50 hover:bg-[#25D366] hover:text-white hover:border-[#25D366] transition shadow-xs"
+              icon="pi pi-whatsapp"
+              severity="secondary"
               title="اشتراک در واتساپ"
+              aria-label="اشتراک در واتساپ"
+              class="!inline-flex !size-8 !items-center !justify-center !rounded-full !border-nimoura-border/50 !bg-white !p-0 !text-xs !text-nimoura-text-600 !shadow-xs hover:!border-nimoura-success hover:!bg-nimoura-success hover:!text-white"
               @click="shareWhatsApp"
-            >
-              <i class="pi pi-whatsapp text-xs" />
-            </button>
+            />
 
             <!-- کپی لینک -->
-            <button
+            <Button
               type="button"
-              class="flex h-8 w-8 items-center justify-center rounded-full bg-white text-nimoura-text-600 border border-nimoura-border/50 hover:bg-nimoura-primary hover:text-white hover:border-nimoura-primary transition shadow-xs"
+              icon="pi pi-link"
+              severity="secondary"
               title="کپی لینک مقاله"
+              aria-label="کپی لینک مقاله"
+              class="!inline-flex !size-8 !items-center !justify-center !rounded-full !border-nimoura-border/50 !bg-white !p-0 !text-xs !text-nimoura-text-600 !shadow-xs hover:!border-nimoura-primary hover:!bg-nimoura-primary hover:!text-white"
               @click="copyArticleLink"
-            >
-              <i class="pi pi-link text-xs" />
-            </button>
+            />
           </div>
         </div>
       </div>
@@ -489,9 +492,13 @@ function formatDate(dateStr?: string) {
                 v-for="tag in article.tags"
                 :key="tag.id"
                 :to="`/magazine?tag=${tag.slug}`"
-                class="rounded-full border border-nimoura-border/50 bg-nimoura-base/60 px-3.5 py-1 text-xs text-nimoura-text-600 transition hover:border-nimoura-primary hover:bg-nimoura-primary hover:text-white"
+                class="transition"
               >
-                #{{ tag.name }}
+                <Tag
+                  :value="`#${tag.name}`"
+                  severity="secondary"
+                  class="!rounded-full !border !border-nimoura-border/50 !bg-nimoura-base/60 !px-3.5 !py-1 !text-xs !font-normal !text-nimoura-text-600 hover:!border-nimoura-primary hover:!bg-nimoura-primary hover:!text-white"
+                />
               </NuxtLink>
             </div>
           </div>
@@ -502,29 +509,28 @@ function formatDate(dateStr?: string) {
               آیا این مقاله برای شما مفید و آموزنده بود؟
             </p>
             <div class="flex justify-center items-center gap-3">
-              <button
+              <Button
                 type="button"
-                class="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition shadow-xs"
+                :icon="hasLiked ? 'pi pi-heart-fill' : 'pi pi-heart'"
+                :label="(hasLiked ? 'ممنون از بازخورد شما!' : 'بله، مفید بود') + ' (' + likeCount + ')'"
+                severity="secondary"
+                class="!inline-flex !items-center !gap-2 !rounded-xl !px-4 !py-2 !text-xs !font-bold !shadow-xs"
                 :class="
                   hasLiked
-                    ? 'bg-rose-500 text-white'
-                    : 'bg-white text-nimoura-text-700 border border-nimoura-border/50 hover:bg-rose-50 hover:text-rose-600'
+                    ? '!border-nimoura-primary !bg-nimoura-primary !text-white'
+                    : '!border-nimoura-border/50 !bg-white !text-nimoura-text-700 hover:!border-nimoura-primary hover:!bg-nimoura-primary/5 hover:!text-nimoura-primary'
                 "
                 @click="toggleLike"
-              >
-                <i :class="hasLiked ? 'pi pi-heart-fill' : 'pi pi-heart'" />
-                {{ hasLiked ? 'ممنون از بازخورد شما!' : 'بله، مفید بود' }}
-                <span>({{ likeCount }})</span>
-              </button>
+              />
 
-              <button
+              <Button
                 type="button"
-                class="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-xs text-nimoura-text-600 border border-nimoura-border/50 hover:bg-gray-50 transition shadow-xs"
+                icon="pi pi-share-alt"
+                label="اشتراک با دوستان"
+                severity="secondary"
+                class="!inline-flex !items-center !gap-1.5 !rounded-xl !border-nimoura-border/50 !bg-white !px-4 !py-2 !text-xs !font-normal !text-nimoura-text-600 !shadow-xs hover:!border-nimoura-primary hover:!bg-nimoura-base hover:!text-nimoura-primary"
                 @click="copyArticleLink"
-              >
-                <i class="pi pi-share-alt text-xs" />
-                اشتراک با دوستان
-              </button>
+              />
             </div>
           </div>
         </article>

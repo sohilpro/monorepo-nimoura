@@ -26,6 +26,11 @@ const featured = computed<Article | undefined>(() => {
 const activeCategorySlug = computed(() => String(route.query.category || ''));
 const activeTagSlug = computed(() => String(route.query.tag || ''));
 
+const categoryOptions = computed(() => [
+  { name: 'همه مقالات', slug: '' },
+  ...categories.value.map((cat) => ({ name: cat.name, slug: cat.slug })),
+]);
+
 function selectCategory(slug?: string) {
   const query: Record<string, any> =
     route.path === '/magazine' ? { ...route.query } : {};
@@ -116,22 +121,22 @@ const cartCount = computed(() => Number((cart as any)?.totalCount ?? 0));
       class="relative overflow-hidden border-b border-nimoura-border/40 bg-white"
     >
       <div
-        class="pointer-events-none absolute -top-28 right-10 h-80 w-80 rounded-full bg-nimoura-primary/10 blur-3xl"
+        class="pointer-events-none absolute -top-28 right-10 size-80 rounded-full bg-nimoura-primary/10 blur-3xl"
       />
       <div
-        class="pointer-events-none absolute -bottom-24 left-1/4 h-72 w-72 rounded-full bg-nimoura-accent/25 blur-3xl"
+        class="pointer-events-none absolute -bottom-24 left-1/4 size-72 rounded-full bg-nimoura-accent/25 blur-3xl"
       />
 
       <div class="relative mx-auto max-w-6xl px-5 pt-8 pb-8 sm:px-8 sm:pt-10">
         <div class="flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
           <!-- هویت مجله -->
           <div class="max-w-xl">
-            <span
-              class="inline-flex items-center gap-2 rounded-full border border-nimoura-primary/25 bg-nimoura-base px-3 py-1 text-[10px] font-bold tracking-wide text-nimoura-primary sm:text-[11px]"
+            <Tag
+              value="NIMOURA JOURNAL · مجله تخصصی زیبایی"
+              class="!gap-2 !rounded-full !border !border-nimoura-primary/25 !bg-nimoura-base !px-3 !py-1 !text-[10px] !font-bold !tracking-wide !text-nimoura-primary sm:!text-[11px]"
             >
-              <span class="size-1.5 rounded-full bg-nimoura-primary" />
-              NIMOURA JOURNAL · مجله تخصصی زیبایی
-            </span>
+              <template #icon><span class="size-1.5 rounded-full bg-nimoura-primary" /></template>
+            </Tag>
 
             <NuxtLink to="/magazine" class="mt-3 block w-fit">
               <h1
@@ -152,25 +157,28 @@ const cartCount = computed(() => Number((cart as any)?.totalCount ?? 0));
           <!-- جستجو + مقاله ویژه (از دادههای API) -->
           <div class="w-full lg:w-[380px]">
             <div class="relative">
-              <input
+              <InputText
                 v-model="searchQuery"
                 type="text"
                 placeholder="جستجو در مقالات (مثلاً: ضدآفتاب، روتین شب...)"
-                class="w-full rounded-2xl border border-nimoura-border/60 bg-nimoura-base/80 py-3 pr-11 pl-10 text-sm text-nimoura-velvet placeholder:text-nimoura-text-400 shadow-xs outline-none transition focus:border-nimoura-primary focus:bg-white focus:ring-2 focus:ring-nimoura-primary/20"
+                aria-label="جستجو در مقالات"
+                class="!h-12 !w-full !rounded-2xl !border-nimoura-border/60 !bg-nimoura-base/80 !py-3 !ps-11 !pe-10 !text-sm !text-nimoura-velvet !shadow-xs !outline-none placeholder:!text-nimoura-text-400 focus:!border-nimoura-primary focus:!bg-white focus:!ring-2 focus:!ring-nimoura-primary/20"
                 @input="onSearchInput"
               />
               <i
-                class="pi pi-search absolute right-4 top-1/2 -translate-y-1/2 text-sm text-nimoura-text-400 pointer-events-none"
+                class="pi pi-search pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-nimoura-text-400"
               />
-              <button
+              <Button
                 v-if="searchQuery"
                 type="button"
+                icon="pi pi-times"
                 aria-label="پاک کردن جستجو"
-                class="absolute left-3 top-1/2 -translate-y-1/2 text-nimoura-text-400 transition hover:text-nimoura-velvet"
+                text
+                rounded
+                size="small"
+                class="!absolute !left-3 !top-1/2 !size-6 !-translate-y-1/2 !p-0 !text-nimoura-text-400 hover:!bg-nimoura-primary/10 hover:!text-nimoura-velvet"
                 @click="searchQuery = ''; onSearchInput()"
-              >
-                <i class="pi pi-times text-xs" />
-              </button>
+              />
             </div>
 
             <NuxtLink
@@ -187,9 +195,11 @@ const cartCount = computed(() => Number((cart as any)?.totalCount ?? 0));
                 />
               </div>
               <div class="min-w-0 flex-1">
-                <span class="text-[10px] font-bold text-nimoura-primary">
-                  ✦ مقاله ویژه سردبیر
-                </span>
+                <Tag
+                  value="مقاله ویژه سردبیر"
+                  icon="pi pi-sparkles"
+                  class="!bg-transparent !p-0 !text-[10px] !font-bold !text-nimoura-primary"
+                />
                 <p
                   class="line-clamp-2 text-xs leading-5 font-semibold text-nimoura-velvet"
                 >
@@ -212,48 +222,42 @@ const cartCount = computed(() => Number((cart as any)?.totalCount ?? 0));
       <div
         class="mx-auto flex max-w-6xl items-center gap-2 overflow-x-auto px-5 py-2.5 sm:px-8 scrollbar-hide"
       >
-        <button
-          type="button"
-          class="shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition sm:text-sm"
-          :class="
-            !activeCategorySlug && !activeTagSlug
-              ? 'bg-nimoura-primary text-white shadow-xs'
-              : 'border border-nimoura-border/40 bg-white/80 text-nimoura-text-600 hover:border-nimoura-primary/40 hover:text-nimoura-velvet'
-          "
-          @click="selectCategory(undefined)"
-        >
-          همه مقالات
-        </button>
+        <SelectButton
+          :model-value="activeCategorySlug || ''"
+          :options="categoryOptions"
+          option-label="name"
+          option-value="slug"
+          :allow-empty="false"
+          aria-label="دستهبندیهای مجله"
+          class="!flex !shrink-0 !gap-2 !border-0 !bg-transparent !shadow-none"
+          :pt="{
+            root: { class: '!flex !gap-2 !border-0 !bg-transparent !p-0 !shadow-none' },
+            option: {
+              class: '!shrink-0 !rounded-full !border !border-nimoura-border/40 !bg-white/80 !px-4 !py-1.5 !text-xs !font-semibold !text-nimoura-text-600 !shadow-none transition hover:!border-nimoura-primary/40 hover:!text-nimoura-velvet sm:!text-sm data-[p-highlight=true]:!border-nimoura-primary data-[p-highlight=true]:!bg-nimoura-primary data-[p-highlight=true]:!text-white',
+            },
+          }"
+          @update:model-value="selectCategory"
+        />
 
-        <button
-          v-for="cat in categories"
-          :key="cat.id"
-          type="button"
-          class="shrink-0 rounded-full px-4 py-1.5 text-xs transition sm:text-sm"
-          :class="
-            activeCategorySlug === cat.slug
-              ? 'bg-nimoura-primary font-bold text-white shadow-xs'
-              : 'border border-nimoura-border/40 bg-white/80 text-nimoura-text-600 hover:border-nimoura-primary/40 hover:text-nimoura-velvet'
-          "
-          @click="selectCategory(cat.slug)"
-        >
-          {{ cat.name }}
-        </button>
-
-        <span
+        <div
           v-if="activeTagSlug"
-          class="mr-auto inline-flex shrink-0 items-center gap-1.5 rounded-full bg-nimoura-accent/40 px-3 py-1 text-xs font-medium text-nimoura-velvet"
+          class="mr-auto inline-flex shrink-0 items-center gap-1.5 rounded-full bg-nimoura-accent/40 px-3 py-1"
         >
-          برچسب: {{ activeTagSlug }}
-          <button
+          <Tag
+            :value="`برچسب: ${activeTagSlug}`"
+            class="!bg-transparent !p-0 !text-xs !font-medium !text-nimoura-velvet"
+          />
+          <Button
             type="button"
+            icon="pi pi-times"
             aria-label="حذف فیلتر برچسب"
-            class="text-nimoura-text-600 transition hover:text-nimoura-error"
+            text
+            rounded
+            size="small"
+            class="!size-5 !p-0 !text-nimoura-text-600 hover:!text-nimoura-error"
             @click="clearFilters"
-          >
-            <i class="pi pi-times text-[10px]" />
-          </button>
-        </span>
+          />
+        </div>
       </div>
     </nav>
   </div>

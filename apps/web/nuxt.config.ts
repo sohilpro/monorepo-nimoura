@@ -171,8 +171,9 @@ export default defineNuxtConfig({
       upstream: process.env.NUXT_UPLOADS_UPSTREAM || "",
     },
 
-    apiBase:
-      process.env.NUXT_PUBLIC_API_BASE || "https://api.nimoura.ir/api/v1",
+    apiBase: "https://api.nimoura.ir/api/v1",
+    // apiBase:
+    //   process.env.NUXT_PUBLIC_API_BASE || "https://api.nimoura.ir/api/v1",
     public: {
       baseURL: "https://nimoura.ir",
       shop3dMode: "off", // off | admin | percent | all

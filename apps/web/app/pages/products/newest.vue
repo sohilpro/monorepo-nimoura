@@ -10,12 +10,12 @@ definePageMeta({
 });
 
 const config = useRuntimeConfig();
-const siteUrl = config.public?.baseURL || 'https://nimoura.shop';
+const siteUrl = config.public?.baseURL || "https://nimoura.ir";
 const canonicalUrl = `${siteUrl}/products/newest`;
 
-const pageTitle = 'جدیدترین محصولات آرایشی و مراقبتی | فروشگاه نیمورا';
+const pageTitle = "جدیدترین محصولات آرایشی و مراقبتی | فروشگاه نیمورا";
 const pageDescription =
-  'مشاهده و خرید جدیدترین محصولات آرایشی، پوستی و مراقبتی اضافه‌شده به فروشگاه اینترنتی نیمورا با ضمانت اصالت کالا و ارسال سریع.';
+  "مشاهده و خرید جدیدترین محصولات آرایشی، پوستی و مراقبتی اضافه‌شده به فروشگاه اینترنتی نیمورا با ضمانت اصالت کالا و ارسال سریع.";
 
 useSeoMeta({
   title: pageTitle,
@@ -23,54 +23,31 @@ useSeoMeta({
   ogTitle: pageTitle,
   ogDescription: pageDescription,
   ogUrl: canonicalUrl,
-  ogType: 'website',
-  twitterCard: 'summary_large_image',
+  ogType: "website",
+  twitterCard: "summary_large_image",
 });
 
 useHead({
   link: [
     {
-      rel: 'canonical',
+      rel: "canonical",
       href: canonicalUrl,
     },
   ],
-  script: [
-    {
-      type: 'application/ld+json',
-      children: JSON.stringify({
-        '@context': 'https://schema.org',
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          {
-            '@type': 'ListItem',
-            position: 1,
-            name: 'خانه',
-            item: siteUrl,
-          },
-          {
-            '@type': 'ListItem',
-            position: 2,
-            name: 'جدیدترین محصولات',
-            item: canonicalUrl,
-          },
-        ],
-      }),
-    },
-    {
-      type: 'application/ld+json',
-      children: JSON.stringify({
-        '@context': 'https://schema.org',
-        '@type': 'CollectionPage',
-        name: 'جدیدترین محصولات نیمورا',
-        description: pageDescription,
-        url: canonicalUrl,
-        isPartOf: {
-          '@type': 'WebSite',
-          name: 'Nimoura',
-          url: siteUrl,
-        },
-      }),
-    },
-  ],
 });
+
+useSchemaOrg([
+  defineBreadcrumb({
+    itemListElement: [
+      { name: "خانه", item: siteUrl },
+      { name: "جدیدترین محصولات", item: canonicalUrl },
+    ],
+  }),
+  defineWebPage({
+    "@type": "CollectionPage",
+    name: "جدیدترین محصولات نیمورا",
+    description: pageDescription,
+    url: canonicalUrl,
+  }),
+]);
 </script>

@@ -185,7 +185,7 @@ describe('Orders & Torob Service Projections', () => {
       createQueryBuilder: vi.fn().mockReturnValue(qb),
     } as any;
     const config = {
-      get: vi.fn().mockReturnValue('https://nimoura.shop'),
+      get: vi.fn().mockReturnValue('https://nimoura.ir'),
     } as any;
 
     const service = new TorobService(orderRepo, config);
@@ -204,7 +204,7 @@ describe('Orders & Torob Service Projections', () => {
         phone_number: '09123456789',
         products: [
           {
-            product_url: 'https://nimoura.shop/product/mascara',
+            product_url: 'https://nimoura.ir/product/mascara',
             product_price: 100000,
             quantity: 2,
           },

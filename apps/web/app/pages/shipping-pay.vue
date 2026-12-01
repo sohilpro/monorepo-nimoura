@@ -991,8 +991,6 @@ useSeoMeta({
   title: "روش‌های ارسال و پرداخت | راهنمای جامع خرید امن از فروشگاه نیمورا",
   description:
     "راهنمای کامل انواع روش‌های ارسال پستی و سریع، هزینه و سقف ارسال رایگان، بسته‌بندی ضدضربه و روش‌های پرداخت آنلاین امن شاپرک در فروشگاه اینترنتی نیمورا.",
-  keywords:
-    "روش های ارسال نیمورا, روش های پرداخت نیمورا, ارسال رایگان لوازم آرایشی, پرداخت آنلاین زرین پال, ترب پی, پست پیشتاز, رهگیری مرسوله پستی, خرید امن لوازم آرایشی, هزینه پست لوازم آرایشی",
   ogTitle: "روش‌های ارسال و پرداخت | نیمورا",
   ogDescription:
     "راهنمای جامع انواع روش‌های ارسال پستی، ارسال رایگان بالای ۴ میلیون تومان، بسته‌بندی ایمن و درگاه‌های پرداخت امن شاپرک در نیمورا.",
@@ -1023,65 +1021,30 @@ useHead({
       href: canonicalUrl,
     },
   ],
-  script: [
-    // ۱. WebPage Schema
-    {
-      type: "application/ld+json",
-      children: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "WebPage",
-        name: "روش‌های ارسال و پرداخت | راهنمای جامع خرید امن از فروشگاه نیمورا",
-        description:
-          "راهنمای کامل انواع روش‌های ارسال پستی و سریع، هزینه و سقف ارسال رایگان، بسته‌بندی ضدضربه و روش‌های پرداخت آنلاین امن در نیمورا.",
-        url: canonicalUrl,
-        inLanguage: "fa-IR",
-        isPartOf: {
-          "@type": "WebSite",
-          name: "Nimoura",
-          url: siteUrl,
-        },
-      }),
-    },
-    // ۲. BreadcrumbList Schema
-    {
-      type: "application/ld+json",
-      children: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "صفحه اصلی",
-            item: siteUrl,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "روش‌های ارسال و پرداخت",
-            item: canonicalUrl,
-          },
-        ],
-      }),
-    },
-    // ۳. FAQPage Schema (Google Rich Snippets)
-    {
-      type: "application/ld+json",
-      children: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: shippingFaqs.map((faq) => ({
-          "@type": "Question",
-          name: faq.question,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: faq.answer,
-          },
-        })),
-      }),
-    },
-  ],
 });
+
+useSchemaOrg([
+  defineWebPage({
+    "@type": "FAQPage",
+    name: "روش‌های ارسال و پرداخت | راهنمای جامع خرید امن از فروشگاه نیمورا",
+    description:
+      "راهنمای کامل انواع روش‌های ارسال پستی و سریع، هزینه و سقف ارسال رایگان، بسته‌بندی ضدضربه و روش‌های پرداخت آنلاین امن در نیمورا.",
+    url: canonicalUrl,
+    inLanguage: "fa-IR",
+  }),
+  defineBreadcrumb({
+    itemListElement: [
+      { name: "صفحه اصلی", item: siteUrl },
+      { name: "روش‌های ارسال و پرداخت", item: canonicalUrl },
+    ],
+  }),
+  ...shippingFaqs.map((faq) =>
+    defineQuestion({
+      name: faq.question,
+      acceptedAnswer: faq.answer,
+    }),
+  ),
+]);
 </script>
 
 <style scoped>

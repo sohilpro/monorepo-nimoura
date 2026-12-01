@@ -932,8 +932,6 @@ useSeoMeta({
   title: "درباره ما | داستان، رسالت و هویت فروشگاه اینترنتی نیمورا (Nimoura)",
   description:
     "آشنایی با فروشگاه اینترنتی نیمورا؛ مرجع تخصصی خرید آنلاین لوازم آرایشی و بهداشتی اورجینال، رسالت سلامت‌محور، تضمین ۱۰۰٪ اصالت و تجربه نوین خرید سه‌بعدی.",
-  keywords:
-    "درباره نیمورا, فروشگاه اینترنتی نیمورا, خرید لوازم آرایشی اصل, تاریخچه نیمورا, اصالت لوازم آرایشی, فروشگاه ۳ بعدی نیمورا, nimoura, داستان برند نیمورا",
   ogTitle: "درباره فروشگاه اینترنتی لوازم آرایشی و زیبایی نیمورا",
   ogDescription:
     "روایتی از اصالت، علم مراقبت پوستی و فناوری نوین؛ با فروشگاه تخصصی نیمورا بیشتر آشنا شوید.",
@@ -965,95 +963,30 @@ useHead({
       href: canonicalUrl,
     },
   ],
-  script: [
-    // ۱. AboutPage Schema
-    {
-      type: "application/ld+json",
-      children: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "AboutPage",
-        name: "درباره فروشگاه اینترنتی نیمورا",
-        description:
-          "آشنایی با فروشگاه اینترنتی نیمورا، مرجع تخصصی خرید آنلاین لوازم آرایشی و مراقبت پوستی اورجینال با تضمین ۱۰۰٪ اصالت.",
-        url: canonicalUrl,
-        inLanguage: "fa-IR",
-        mainEntity: {
-          "@type": "Organization",
-          name: "Nimoura",
-          alternateName: "نیمورا",
-          url: siteUrl,
-          logo: `${siteUrl}/logo/favicon_256x256.png`,
-          sameAs: [
-            "https://www.instagram.com/nimoura.ir",
-            "https://t.me/nimoura_ir",
-          ],
-        },
-      }),
-    },
-    // ۲. Organization Schema
-    {
-      type: "application/ld+json",
-      children: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "Organization",
-        name: "Nimoura",
-        alternateName: "فروشگاه اینترنتی نیمورا",
-        url: siteUrl,
-        logo: `${siteUrl}/logo/favicon_256x256.png`,
-        description:
-          "فروشگاه آنلاین محصولات آرایشی، بهداشتی و مراقبت پوست و مو با ضمانت اصالت کالا.",
-        telephone: "+989036039314",
-        contactPoint: [
-          {
-            "@type": "ContactPoint",
-            telephone: "+989036039314",
-            contactType: "customer service",
-            areaServed: "IR",
-            availableLanguage: ["Persian"],
-          },
-        ],
-      }),
-    },
-    // ۳. BreadcrumbList Schema
-    {
-      type: "application/ld+json",
-      children: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "صفحه اصلی",
-            item: siteUrl,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "درباره ما",
-            item: canonicalUrl,
-          },
-        ],
-      }),
-    },
-    // ۴. FAQPage Schema (Google Rich Snippets)
-    {
-      type: "application/ld+json",
-      children: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: aboutFaqs.map((faq) => ({
-          "@type": "Question",
-          name: faq.question,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: faq.answer,
-          },
-        })),
-      }),
-    },
-  ],
 });
+
+useSchemaOrg([
+  defineWebPage({
+    "@type": "AboutPage",
+    name: "درباره فروشگاه اینترنتی نیمورا",
+    description:
+      "آشنایی با فروشگاه اینترنتی نیمورا، مرجع تخصصی خرید آنلاین لوازم آرایشی و مراقبت پوستی اورجینال با تضمین ۱۰۰٪ اصالت.",
+    url: canonicalUrl,
+    inLanguage: "fa-IR",
+  }),
+  defineBreadcrumb({
+    itemListElement: [
+      { name: "صفحه اصلی", item: siteUrl },
+      { name: "درباره ما", item: canonicalUrl },
+    ],
+  }),
+  ...aboutFaqs.map((faq) =>
+    defineQuestion({
+      name: faq.question,
+      acceptedAnswer: faq.answer,
+    }),
+  ),
+]);
 </script>
 
 <style scoped>

@@ -4,10 +4,7 @@
 
     <main v-else class="container py-8">
       <UtilsBreadCrumb
-        :items="[
-          { label: 'خانه', href: '/' },
-          { label: 'جستجوی محصولات' },
-        ]"
+        :items="[{ label: 'خانه', href: '/' }, { label: 'جستجوی محصولات' }]"
       />
       <UtilsEmptyState
         title="جستجوی محصولات"
@@ -22,7 +19,7 @@
 <script setup lang="ts">
 const route = useRoute();
 const config = useRuntimeConfig();
-const siteUrl = config.public?.baseURL || "https://nimoura.shop";
+const siteUrl = config.public?.baseURL || "https://nimoura.ir";
 const query = computed(() => String(route.query.q ?? "").trim());
 const pageTitle = computed(() =>
   query.value
@@ -35,7 +32,6 @@ const pageDescription = computed(() =>
     : "جستجو و خرید محصولات آرایشی و مراقبتی از فروشگاه اینترنتی نیمورا.",
 );
 
-
 definePageMeta({
   key: (currentRoute) => currentRoute.fullPath,
 });
@@ -43,6 +39,7 @@ definePageMeta({
 useSeoMeta({
   title: pageTitle,
   description: pageDescription,
+  robots: "noindex, follow",
   ogTitle: pageTitle,
   ogDescription: pageDescription,
   ogType: "website",
@@ -53,27 +50,23 @@ useHead({
   link: [
     {
       rel: "canonical",
-      href: computed(() => `${siteUrl}/search${query.value ? `?q=${encodeURIComponent(query.value)}` : ""}`),
-    },
-  ],
-  script: [
-    {
-      type: "application/json",
-      innerHTML: computed(() =>
-        JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "SearchResultsPage",
-          name: pageTitle.value,
-          description: pageDescription.value,
-          url: `${siteUrl}/search${query.value ? `?q=${encodeURIComponent(query.value)}` : ""}`,
-          isPartOf: {
-            "@type": "WebSite",
-            name: "Nimoura",
-            url: siteUrl,
-          },
-        }),
+      href: computed(
+        () =>
+          `${siteUrl}/search${query.value ? `?q=${encodeURIComponent(query.value)}` : ""}`,
       ),
     },
   ],
 });
+
+useSchemaOrg([
+  defineWebPage({
+    "@type": "SearchResultsPage",
+    name: pageTitle,
+    description: pageDescription,
+    url: computed(
+      () =>
+        `${siteUrl}/search${query.value ? `?q=${encodeURIComponent(query.value)}` : ""}`,
+    ),
+  }),
+]);
 </script>

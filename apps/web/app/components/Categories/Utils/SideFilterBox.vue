@@ -2,6 +2,34 @@
   <div
     class="hidden h-fit shrink-0 flex-col gap-y-4 rounded-2xl border border-nimoura-text-100 bg-white py-4 shadow-[0_4px_20px_rgba(39,33,33,0.04)] lg:sticky lg:top-5 lg:flex lg:w-1/4"
   >
+    <!-- SUBCATEGORIES (اولین بخش باکس؛ فقط دسته‌های دارای محصول) -->
+    <div
+      v-if="subcategories?.length"
+      class="w-full border-b border-nimoura-text-100 px-3 pb-4 xl:px-4"
+    >
+      <p
+        class="pb-2.5 text-sm font-bold text-nimoura-text-800 xl:text-base"
+      >
+        {{ categoryName || 'زیردسته‌ها' }}
+      </p>
+
+      <ul class="flex max-h-72 flex-col gap-2 overflow-y-auto">
+        <li v-for="child in subcategories ?? []" :key="child.id">
+          <NuxtLink
+            :to="child.href"
+            class="group inline-flex items-baseline gap-1 text-sm text-nimoura-text-700 transition-colors hover:text-nimoura-primary"
+          >
+            <span>{{ child.name }}</span>
+            <span
+              class="text-xs tabular-nums text-nimoura-text-400 transition-colors group-hover:text-nimoura-primary/70"
+            >
+              ({{ numberFormat(child.productsCount) }})
+            </span>
+          </NuxtLink>
+        </li>
+      </ul>
+    </div>
+
     <!-- TITLE -->
     <div class="flex w-full items-center justify-between px-3 xl:px-4">
       <p
@@ -158,11 +186,14 @@
 
 <script setup lang="ts">
 import type { ProductFacets } from '@nimoura/shared-types';
+import type { CategorySubcategory } from '#shared/types/categories';
 
 const props = defineProps<{
   clearFilters: any;
   facets?: ProductFacets | null;
   facetsPending?: boolean;
+  subcategories?: CategorySubcategory[] | null;
+  categoryName?: string | null;
 }>();
 const { clearFilters } = props;
 

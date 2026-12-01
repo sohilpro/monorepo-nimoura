@@ -25,7 +25,7 @@ export default defineEventHandler(async (event) => {
   } else {
     // دریافت توکن جدید
     const basicAuth = Buffer.from(
-      `${config.torobClientId}:${config.torobClientSecret}`
+      `${config.torobClientId}:${config.torobClientSecret}`,
     ).toString("base64");
     try {
       const tokenRes: any = await $fetch(`${baseUrl}/v1/oauth/token`, {
@@ -71,7 +71,7 @@ export default defineEventHandler(async (event) => {
   // --- مرحله ۳: ساخت بادی درخواست ---
   // آدرس بازگشت (در پروداکشن باید آدرس سایت واقعی باشد)
   // هدر Origin را می‌خوانیم تا آدرس داینامیک باشد (لوکال یا سرور)
-  const origin = getRequestHeader(event, "origin") || "https://nimoura.shop";
+  const origin = getRequestHeader(event, "origin") || "https://nimoura.ir";
 
   const torobBody = {
     amount: String(Number(totalPrice) * 10), // تبدیل به ریال؟ (طبق کد شما * 10 شده)
@@ -98,7 +98,7 @@ export default defineEventHandler(async (event) => {
           Authorization: `Bearer ${accessToken}`, // توکن از مرحله ۱
         },
         body: torobBody,
-      }
+      },
     );
 
     // بررسی پاسخ موفق

@@ -11,32 +11,17 @@ const props = defineProps<{
 const activeIndexes = ref<number[]>([0]); // باز بودن اولین سوال به صورت پیش‌فرض
 
 // ساخت ساختار اسکیما برای گوگل (FAQPage JSON-LD)
-const faqSchema = computed(() => {
-  if (!props.faqs || props.faqs.length === 0) return null;
-  return {
-    "@context": "https://schema.org",
+useSchemaOrg([
+  defineWebPage({
     "@type": "FAQPage",
-    mainEntity: props.faqs.map((f) => ({
-      "@type": "Question",
+  }),
+  ...((props.faqs ?? []).map((f) =>
+    defineQuestion({
       name: f.question,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: f.answer,
-      },
-    })),
-  };
-});
-
-useHead(() => ({
-  script: faqSchema.value
-    ? [
-        {
-          type: "application/ld+json",
-          children: JSON.stringify(faqSchema.value),
-        },
-      ]
-    : [],
-}));
+      acceptedAnswer: f.answer,
+    }),
+  )),
+]);
 </script>
 
 <template>

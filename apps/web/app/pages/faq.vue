@@ -674,8 +674,6 @@ useSeoMeta({
     "سوالات متداول | راهنمای کامل خرید، ارسال و اصالت در فروشگاه نیمورا (Nimoura)",
   description:
     "پاسخ به تمامی سوالات متداول خریداران درباره نحوه ثبت سفارش، رهگیری مرسولات پستی، ارسال رایگان، روش‌های پرداخت آنلاین، تضمین اصالت و شرایط مرجوعی در فروشگاه اینترنتی نیمورا.",
-  keywords:
-    "سوالات متداول نیمورا, راهنمای خرید نیمورا, پیگیری سفارش نیمورا, هزینه پست نیمورا, اصالت کالاهای نیمورا, سوالات رایج خرید اینترنتی لوازم آرایشی, گارانتی مرجوعی نیمورا",
   ogTitle: "سوالات متداول و راهنمای جامع خرید از فروشگاه نیمورا",
   ogDescription:
     "پاسخ سریع به تمامی پرسش‌ها درباره ارسال رایگان، پرداخت آنلاین، تست اصالت و شرایط مرجوعی کالا در نیمورا.",
@@ -706,63 +704,28 @@ useHead({
       href: canonicalUrl,
     },
   ],
-  script: [
-    // ۱. WebPage Schema
-    {
-      type: "application/ld+json",
-      children: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "WebPage",
-        name: "سوالات متداول فروشگاه اینترنتی نیمورا",
-        description:
-          "پاسخ به سوالات پرتکرار خریداران در زمینه ثبت سفارش، شیوه‌های ارسال، پرداخت آنلاین، تضمین اصالت و مرجوعی کالا در نیمورا.",
-        url: canonicalUrl,
-        inLanguage: "fa-IR",
-        isPartOf: {
-          "@type": "WebSite",
-          name: "Nimoura",
-          url: siteUrl,
-        },
-      }),
-    },
-    // ۲. BreadcrumbList Schema
-    {
-      type: "application/ld+json",
-      children: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "صفحه اصلی",
-            item: siteUrl,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "سوالات متداول",
-            item: canonicalUrl,
-          },
-        ],
-      }),
-    },
-    // ۳. FAQPage Schema (Google Rich Snippets)
-    {
-      type: "application/ld+json",
-      children: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: allFaqs.map((faq) => ({
-          "@type": "Question",
-          name: faq.question,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: faq.answer,
-          },
-        })),
-      }),
-    },
-  ],
 });
+
+useSchemaOrg([
+  defineWebPage({
+    "@type": "FAQPage",
+    name: "سوالات متداول فروشگاه اینترنتی نیمورا",
+    description:
+      "پاسخ به سوالات پرتکرار خریداران در زمینه ثبت سفارش، شیوه‌های ارسال، پرداخت آنلاین، تضمین اصالت و مرجوعی کالا در نیمورا.",
+    url: canonicalUrl,
+    inLanguage: "fa-IR",
+  }),
+  defineBreadcrumb({
+    itemListElement: [
+      { name: "صفحه اصلی", item: siteUrl },
+      { name: "سوالات متداول", item: canonicalUrl },
+    ],
+  }),
+  ...allFaqs.map((faq) =>
+    defineQuestion({
+      name: faq.question,
+      acceptedAnswer: faq.answer,
+    }),
+  ),
+]);
 </script>

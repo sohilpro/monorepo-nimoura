@@ -9,7 +9,10 @@
  */
 import { DataSource } from 'typeorm';
 import dataSource from '../src/common/database/data-source';
-import { Article, ArticleStatus } from '../src/modules/magazine/entities/articles.entity';
+import {
+  Article,
+  ArticleStatus,
+} from '../src/modules/magazine/entities/articles.entity';
 import { Author } from '../src/modules/magazine/entities/author.entity';
 import { Category } from '../src/modules/magazine/entities/category.entity';
 import { Tag } from '../src/modules/magazine/entities/tag.entity';
@@ -30,7 +33,8 @@ export async function seed(ds: DataSource): Promise<void> {
     category = categoryRepo.create({
       name: 'آرایش و مراقبت لب',
       slug: 'lip-makeup-and-care',
-      description: 'راهنماهای جامع آرایش لب، مقایسه تینت و رژلب، و تکنیک‌های مراقبت از سلامت لب‌ها',
+      description:
+        'راهنماهای جامع آرایش لب، مقایسه تینت و رژلب، و تکنیک‌های مراقبت از سلامت لب‌ها',
       icon: 'pi-heart',
     });
     category = await categoryRepo.save(category);
@@ -45,9 +49,10 @@ export async function seed(ds: DataSource): Promise<void> {
       slug: 'dr-elham-shams',
       jobTitle: 'متخصص پوست، مو و نویسنده ارشد مجله نیمورا',
       bio: 'پزشک پوست و زیبایی با بیش از ۱۰ سال سابقه در حوزه درماتولوژی، مشاوره مراقبت از پوست و بررسی تخصصی فرمولاسیون‌های آرایشی و بهداشتی.',
-      avatar: 'https://images.unsplash.com/photo-1594824813589-9a7003463a56?auto=format&fit=crop&w=400&q=80',
+      avatar:
+        'https://images.unsplash.com/photo-1594824813589-9a7003463a56?auto=format&fit=crop&w=400&q=80',
       socialLinks: {
-        instagram: 'https://instagram.com/nimoura.shop',
+        instagram: 'https://instagram.com/nimoura.ir',
       },
       isActive: true,
     });
@@ -83,9 +88,10 @@ export async function seed(ds: DataSource): Promise<void> {
     take: 6,
   });
 
-  const relatedProductIds = sampleProducts.length > 0
-    ? sampleProducts.map((p) => String(p.id))
-    : ['1', '2', '3'];
+  const relatedProductIds =
+    sampleProducts.length > 0
+      ? sampleProducts.map((p) => String(p.id))
+      : ['1', '2', '3'];
 
   const sliderIdsAttr = relatedProductIds.slice(0, 4).join(',');
 

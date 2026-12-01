@@ -1,12 +1,16 @@
 <template>
-  <table class="w-full table-auto border border-gray-200 rounded-xl overflow-hidden">
+  <table
+    class="w-full table-auto border border-gray-200 rounded-xl overflow-hidden"
+  >
     <thead class="bg-brand-50/70 text-right border-b border-gray-200">
       <tr>
         <th class="p-2">
           <CommonCheckboxInput
             :modelValue="
               (props.data?.length ?? 0) > 0 &&
-              props.data.every((d) => (selectedItems || []).some((s) => s.id === d.id))
+              props.data.every((d) =>
+                (selectedItems || []).some((s) => s.id === d.id),
+              )
             "
             id="select-all"
             @update:modelValue="() => emit('toggleSelectAll', props.data || [])"
@@ -22,7 +26,7 @@
           <span class="inline-flex items-center gap-1">
             {{ col.label }}
             <span v-if="props.sortKey === col.key" class="text-xs">
-              {{ props.sortOrder === 'asc' ? '▲' : '▼' }}
+              {{ props.sortOrder === "asc" ? "▲" : "▼" }}
             </span>
           </span>
         </th>
@@ -179,34 +183,34 @@ const props = defineProps({
 });
 
 const emit = defineEmits([
-  'sort',
-  'toggleSelect',
-  'toggleSelectAll',
-  'deleteItem',
+  "sort",
+  "toggleSelect",
+  "toggleSelectAll",
+  "deleteItem",
 ]);
 
 const openDropdownId = ref(null);
 
 const closeOnClickOutside = (e) => {
-  if (!e.target.closest('.dropdown-container')) {
+  if (!e.target.closest(".dropdown-container")) {
     openDropdownId.value = null;
   }
 };
 
 onMounted(() => {
-  document.addEventListener('click', closeOnClickOutside);
+  document.addEventListener("click", closeOnClickOutside);
 });
 
 onUnmounted(() => {
-  document.removeEventListener('click', closeOnClickOutside);
+  document.removeEventListener("click", closeOnClickOutside);
 });
 
 const emitSort = (key) => {
-  let order = 'asc';
+  let order = "asc";
   if (props.sortKey === key) {
-    order = props.sortOrder === 'asc' ? 'desc' : 'asc';
+    order = props.sortOrder === "asc" ? "desc" : "asc";
   }
-  emit('sort', { key, order });
+  emit("sort", { key, order });
 };
 
 const sortedData = computed(() => {
@@ -215,63 +219,63 @@ const sortedData = computed(() => {
   return [...list].sort((a, b) => {
     const aVal = a?.[props.sortKey];
     const bVal = b?.[props.sortKey];
-    if (typeof aVal === 'number' && typeof bVal === 'number') {
-      return props.sortOrder === 'asc' ? aVal - bVal : bVal - aVal;
+    if (typeof aVal === "number" && typeof bVal === "number") {
+      return props.sortOrder === "asc" ? aVal - bVal : bVal - aVal;
     }
-    return props.sortOrder === 'asc'
-      ? String(aVal ?? '').localeCompare(String(bVal ?? ''), 'fa')
-      : String(bVal ?? '').localeCompare(String(aVal ?? ''), 'fa');
+    return props.sortOrder === "asc"
+      ? String(aVal ?? "").localeCompare(String(bVal ?? ""), "fa")
+      : String(bVal ?? "").localeCompare(String(aVal ?? ""), "fa");
   });
 });
 
 const formatCell = (col, item) => {
-  if (!item) return { type: 'text', text: '—' };
+  if (!item) return { type: "text", text: "—" };
   const rawVal = item[col.key];
 
   if (!col.formatter) {
     return {
-      type: 'text',
-      text: rawVal != null && rawVal !== '' ? rawVal : '—',
+      type: "text",
+      text: rawVal != null && rawVal !== "" ? rawVal : "—",
     };
   }
 
   try {
     const res = col.formatter(rawVal, item);
-    if (res == null || res === '') {
-      return { type: 'text', text: '—' };
+    if (res == null || res === "") {
+      return { type: "text", text: "—" };
     }
 
-    if (typeof res === 'object') {
-      if ('badgeClass' in res) {
+    if (typeof res === "object") {
+      if ("badgeClass" in res) {
         return {
-          type: 'badge',
-          text: res.text != null && res.text !== '' ? res.text : '—',
-          badgeClass: res.badgeClass || '',
+          type: "badge",
+          text: res.text != null && res.text !== "" ? res.text : "—",
+          badgeClass: res.badgeClass || "",
         };
       }
-      if ('image' in res || col.isCustom) {
+      if ("image" in res || col.isCustom) {
         let link = null;
-        if (props.urlEdit === 'product' && item.slug) {
-          link = `https://nimoura.shop/product/${encodeURIComponent(item.slug)}`;
+        if (props.urlEdit === "product" && item.slug) {
+          link = `https://nimoura.ir/product/${encodeURIComponent(item.slug)}`;
         }
         return {
-          type: 'image-text',
-          text: res.text != null && res.text !== '' ? res.text : '—',
-          image: res.image || '',
+          type: "image-text",
+          text: res.text != null && res.text !== "" ? res.text : "—",
+          image: res.image || "",
           link,
         };
       }
       return {
-        type: 'text',
-        text: res.text != null ? res.text : '—',
+        type: "text",
+        text: res.text != null ? res.text : "—",
       };
     }
 
-    return { type: 'text', text: res };
+    return { type: "text", text: res };
   } catch (err) {
     return {
-      type: 'text',
-      text: rawVal != null && rawVal !== '' ? rawVal : '—',
+      type: "text",
+      text: rawVal != null && rawVal !== "" ? rawVal : "—",
     };
   }
 };

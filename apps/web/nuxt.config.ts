@@ -171,9 +171,9 @@ export default defineNuxtConfig({
       upstream: process.env.NUXT_UPLOADS_UPSTREAM || "",
     },
 
-    apiBase: "https://api.nimoura.ir/api/v1",
-    // apiBase:
-    //   process.env.NUXT_PUBLIC_API_BASE || "https://api.nimoura.ir/api/v1",
+    // apiBase: "https://api.nimoura.ir/api/v1",
+    apiBase:
+      process.env.NUXT_PUBLIC_API_BASE || "https://api.nimoura.ir/api/v1",
     public: {
       baseURL: "https://nimoura.ir",
       shop3dMode: "off", // off | admin | percent | all
@@ -189,9 +189,95 @@ export default defineNuxtConfig({
     "@nuxt/image",
     "@nuxtjs/sitemap",
     "@nuxtjs/robots",
+    "nuxt-schema-org",
     "@pinia/nuxt",
     "@tresjs/nuxt",
   ],
+
+  site: {
+    url: "https://nimoura.ir",
+    name: "نیمورا | فروشگاه لوازم آرایشی و زیبایی",
+    description:
+      "خرید بهترین محصولات آرایشی و مراقبتی پوست و مو از Nimoura. کیفیت بالا، ارسال سریع و ضمانت اصالت کالا.",
+    defaultLocale: "fa",
+  },
+
+  schemaOrg: {
+    identity: {
+      type: "Organization",
+      name: "Nimoura",
+      alternateName: "نیمورا",
+      url: "https://nimoura.ir",
+      logo: "https://nimoura.ir/logo/favicon_256x256.png",
+      description:
+        "فروشگاه آنلاین محصولات آرایشی، بهداشتی و مراقبت پوست و مو نیمورا.",
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "customer support",
+        areaServed: "IR",
+        availableLanguage: "Persian",
+      },
+    },
+  },
+
+  robots: {
+    disallow: [
+      "/profile",
+      "/profile/**",
+      "/cart",
+      "/cart/**",
+      "/auth",
+      "/auth/**",
+      "/register",
+      "/register/**",
+      "/payment",
+      "/payment/**",
+      "/api/**",
+      "/search",
+    ],
+  },
+
+  sitemap: {
+    exclude: [
+      "/profile",
+      "/profile/**",
+      "/cart",
+      "/cart/**",
+      "/auth",
+      "/auth/**",
+      "/register",
+      "/register/**",
+      "/payment",
+      "/payment/**",
+      "/search",
+      "/store-3d",
+    ],
+    sitemaps: {
+      pages: {
+        sources: ["/api/__sitemap__/pages"],
+        defaults: { changefreq: "weekly", priority: 0.7 },
+      },
+      categories: {
+        sources: ["/api/__sitemap__/categories"],
+        defaults: { changefreq: "weekly", priority: 0.8 },
+      },
+      brands: {
+        sources: ["/api/__sitemap__/brands"],
+        defaults: { changefreq: "weekly", priority: 0.7 },
+      },
+      products: {
+        sources: ["/api/__sitemap__/products"],
+        chunks: true,
+        defaults: { changefreq: "daily", priority: 0.9 },
+      },
+      magazine: {
+        sources: ["/api/__sitemap__/magazine"],
+        defaults: { changefreq: "weekly", priority: 0.7 },
+      },
+    },
+    defaultSitemapsChunkSize: 5000,
+    cacheMaxAgeSeconds: 3600,
+  },
 
   primevue: {
     options: {

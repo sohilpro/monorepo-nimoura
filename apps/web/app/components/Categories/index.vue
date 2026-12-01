@@ -1,13 +1,13 @@
 <template>
   <div>
     <!-- لودینگ اولیه‌ی صفحه با اسکلتون کامل (بدون پرش چیدمان) -->
-    <CategoriesUtilsPageSkeleton
-      v-if="showSkeleton"
-      :page-size="PAGE_SIZE"
-    />
+    <CategoriesUtilsPageSkeleton v-if="showSkeleton" :page-size="PAGE_SIZE" />
 
     <main v-else class="container">
-      <UtilsBreadCrumb v-if="breadcrumbItems.length > 1" :items="breadcrumbItems" />
+      <UtilsBreadCrumb
+        v-if="breadcrumbItems.length > 1"
+        :items="breadcrumbItems"
+      />
 
       <component
         :is="hasH1InSeoText ? 'p' : 'h1'"
@@ -49,6 +49,27 @@
         </NuxtLink>
       </nav>
 
+      <!-- SUBCATEGORY BADGES (موبایل: اسکرول افقی؛ فقط دسته‌های دارای محصول) -->
+      <nav
+        v-if="subcategories.length"
+        aria-label="زیردسته‌ها"
+        class="scrollbar-hide mt-3 flex snap-x snap-mandatory gap-2 overflow-x-auto pb-1 lg:hidden"
+      >
+        <NuxtLink
+          v-for="child in subcategories"
+          :key="child.id"
+          :to="child.href"
+          class="flex shrink-0 snap-start items-center gap-1.5 rounded-full border border-nimoura-text-100 bg-white px-3 py-1.5 text-xs font-medium whitespace-nowrap text-nimoura-text-700 transition-colors hover:border-nimoura-primary/40 hover:text-nimoura-primary sm:text-sm"
+        >
+          {{ child.name }}
+          <span
+            class="rounded-full bg-nimoura-base px-1.5 py-0.5 text-[11px] font-normal tabular-nums text-nimoura-text-500"
+          >
+            {{ numberFormat(child.productsCount) }}
+          </span>
+        </NuxtLink>
+      </nav>
+
       <div
         v-if="hasProducts || hasActiveFilters"
         class="mt-4 flex flex-col gap-4 lg:mt-5 lg:flex-row lg:gap-5"
@@ -59,6 +80,8 @@
           :clear-filters="clearFilters"
           :facets="facets"
           :facets-pending="facetsPending"
+          :subcategories="subcategories"
+          :category-name="activeCategory?.name"
         />
 
         <!-- PRODUCTS COLUMN -->
@@ -133,7 +156,9 @@
               :current-sort="currentSort"
               @update:sort="handleSortChange"
             />
-            <span class="me-5 shrink-0 font-modam text-sm text-nimoura-text-400">
+            <span
+              class="me-5 shrink-0 font-modam text-sm text-nimoura-text-400"
+            >
               {{ numberFormat(totalCount) }}
               <span class="font-vazir">کالا</span>
             </span>
@@ -179,7 +204,11 @@
           />
 
           <!-- INFINITE SCROLL SENTINEL - هم موبایل هم دسکتاپ -->
-          <div v-if="infiniteMode && !reachedEnd" ref="sentinel" class="h-1 w-full" />
+          <div
+            v-if="infiniteMode && !reachedEnd"
+            ref="sentinel"
+            class="h-1 w-full"
+          />
 
           <p
             v-else-if="infiniteMode && reachedEnd && displayProducts.length"
@@ -217,6 +246,7 @@
 import {
   buildBrandBreadcrumb,
   buildCategoryBreadcrumb,
+  buildCategoryPath,
   createSlug,
 } from "@nimoura/utils";
 import {
@@ -227,6 +257,7 @@ import {
   type StorefrontSort,
   type SubBrand,
 } from "@nimoura/shared-types";
+import type { CategorySubcategory } from "#shared/types/categories";
 
 const props = defineProps<{
   categoryData?: Category | null;
@@ -324,7 +355,8 @@ function buildQuery(page: number) {
   };
 }
 
-const fetchProducts = () => $fetch(apiUrl, { query: buildQuery(currentPage.value) });
+const fetchProducts = () =>
+  $fetch(apiUrl, { query: buildQuery(currentPage.value) });
 
 // چون کل کامپوننت با تغییر route از نو ساخته میشه، کلید فچ فقط باید
 // sort/page رو پوشش بده (id و فیلترها ثابتن در طول عمر این instance).
@@ -335,11 +367,15 @@ const apiKey = computed(
 // باید SSR منتظر بماند تا همان دیتایی که بعداً هیدراته میشود در پی\u200cلود وجود
 // داشته باشد؛ useLazyAsyncData + onServerPrefetch باعث میشد سرور گاهی حالت خالی
 // رندر کند و کلاینت با دیتای پر هیدراته شود (Hydration node mismatch).
-const { data: products, pending }: any = await useAsyncData(apiKey, fetchProducts, {
-  watch: [apiKey],
-  getCachedData: (key, nuxtApp) =>
-    nuxtApp.isHydrating ? nuxtApp.payload.data[key] : undefined,
-});
+const { data: products, pending }: any = await useAsyncData(
+  apiKey,
+  fetchProducts,
+  {
+    watch: [apiKey],
+    getCachedData: (key, nuxtApp) =>
+      nuxtApp.isHydrating ? nuxtApp.payload.data[key] : undefined,
+  },
+);
 
 onMounted(() => {
   if (pending.value && !products.value) showSkeleton.value = true;
@@ -356,6 +392,42 @@ const activeCategory = computed<Category | null>(
 const activeBrand = computed<
   (Brand & { subBrand?: SubBrand | null; subBrands?: SubBrand[] }) | null
 >(() => products.value?.data?.brand ?? props.brandData ?? null);
+
+/**
+ * زیردسته‌های مستقیم دستهٔ فعلی همراه تعداد محصولات و مسیر واقعی.
+ * تعداد را API می‌دهد (محصولات فعال، شامل فرزندان)؛ زیردستهٔ بدون محصول حذف می‌شود.
+ * href از مسیر سلسله‌مراتبی ساخته می‌شود: /categories/والد/فرزند
+ */
+const subcategories = computed<CategorySubcategory[]>(() => {
+  if (!isCategoryRoute) return [];
+  const raw: Array<{
+    id: number;
+    name: string;
+    slug: string | null;
+    productsCount?: number;
+  }> = products.value?.data?.subcategories ?? [];
+  const parentPath = buildCategoryPath(activeCategory.value);
+
+  return raw
+    .filter((child) => (child.productsCount ?? 0) > 0)
+    .map((child) => {
+      const path = [parentPath, child.slug?.trim() || createSlug(child.name)]
+        .filter(Boolean)
+        .join("/")
+        .split("/")
+        .filter(Boolean)
+        .map((segment) => encodeURIComponent(segment))
+        .join("/");
+
+      return {
+        id: child.id,
+        name: child.name,
+        slug: child.slug ?? "",
+        productsCount: child.productsCount ?? 0,
+        href: `/categories/${path}`,
+      };
+    });
+});
 
 const pageHeading = computed(() => {
   if (isAmazingRoute) {
@@ -455,28 +527,16 @@ const hasProducts = computed(
 
 const breadcrumbItems = computed(() => {
   if (isAmazingRoute) {
-    return [
-      { label: "خانه", href: "/" },
-      { label: "پیشنهادات شگفت‌انگیز" },
-    ];
+    return [{ label: "خانه", href: "/" }, { label: "پیشنهادات شگفت‌انگیز" }];
   }
   if (isNewestRoute) {
-    return [
-      { label: "خانه", href: "/" },
-      { label: "جدیدترین محصولات" },
-    ];
+    return [{ label: "خانه", href: "/" }, { label: "جدیدترین محصولات" }];
   }
   if (isBestSellerRoute) {
-    return [
-      { label: "خانه", href: "/" },
-      { label: "پرفروش‌ترین محصولات" },
-    ];
+    return [{ label: "خانه", href: "/" }, { label: "پرفروش‌ترین محصولات" }];
   }
   if (isAllProductsRoute) {
-    return [
-      { label: "خانه", href: "/" },
-      { label: "همه محصولات" },
-    ];
+    return [{ label: "خانه", href: "/" }, { label: "همه محصولات" }];
   }
   if (isSearchRoute) {
     const query = String(route.query.q ?? "").trim();
@@ -514,37 +574,34 @@ const loadMoreSkeletonCount = computed(() => {
 });
 
 const config = useRuntimeConfig();
-const siteUrl = config.public?.baseURL || "https://nimoura.shop";
+const siteUrl = config.public?.baseURL || "https://nimoura.ir";
 
-useHead({
-  script: [
-    {
-      type: "application/ld+json",
-      children: computed(() => {
-        if (
-          (!isCategoryRoute &&
-            !isBrandRoute &&
-            !isSearchRoute &&
-            !isAmazingRoute &&
-            !isNewestRoute &&
-            !isBestSellerRoute) ||
-          !displayProducts.value.length
-        )
-          return "{}";
-        return JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "ItemList",
-          itemListElement: displayProducts.value.slice(0, PAGE_SIZE).map((p: any, idx: number) => ({
-            "@type": "ListItem",
+useSchemaOrg(
+  computed(() => {
+    if (
+      (!isCategoryRoute &&
+        !isBrandRoute &&
+        !isSearchRoute &&
+        !isAmazingRoute &&
+        !isNewestRoute &&
+        !isBestSellerRoute) ||
+      !displayProducts.value.length
+    ) {
+      return [];
+    }
+    return [
+      defineItemList({
+        itemListElement: displayProducts.value.slice(0, PAGE_SIZE).map((p: any, idx: number) =>
+          defineListItem({
             position: idx + 1,
             name: p.title,
             url: `${siteUrl}/product/${encodeURIComponent(p.slug || createSlug(p.title))}`,
-          })),
-        });
+          }),
+        ),
       }),
-    },
-  ],
-});
+    ];
+  }),
+);
 
 watch(
   products,
@@ -608,7 +665,7 @@ watch(
       accumulatedProducts.value = [];
     }
 
-     nextTick(() => window.scrollTo({ top: 0, behavior: "smooth" }));
+    nextTick(() => window.scrollTo({ top: 0, behavior: "smooth" }));
   },
 );
 

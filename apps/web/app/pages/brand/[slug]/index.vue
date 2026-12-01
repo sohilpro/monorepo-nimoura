@@ -5,8 +5,8 @@
 </template>
 
 <script setup lang="ts">
-import { buildBrandBreadcrumb, createSlug } from '@nimoura/utils';
-import type { Brand } from '@nimoura/shared-types';
+import { buildBrandBreadcrumb, createSlug } from "@nimoura/utils";
+import type { Brand } from "@nimoura/shared-types";
 
 definePageMeta({
   key: (route) => route.fullPath,
@@ -14,11 +14,11 @@ definePageMeta({
 
 const route = useRoute();
 const config = useRuntimeConfig();
-const siteUrl = config.public?.baseURL || 'https://nimoura.shop';
+const siteUrl = config.public?.baseURL || "https://nimoura.ir";
 
-const rawSlug = computed(() => String(route.params.slug || ''));
+const rawSlug = computed(() => String(route.params.slug || ""));
 const legacyBrandId = computed(() =>
-  typeof route.query.id === 'string' && /^\d+$/.test(route.query.id)
+  typeof route.query.id === "string" && /^\d+$/.test(route.query.id)
     ? route.query.id
     : null,
 );
@@ -32,7 +32,7 @@ const { data: brandResponse, error: brandError } = await useFetch<any>(
 if (brandError.value) {
   throw createError({
     statusCode: brandError.value.statusCode || 404,
-    statusMessage: 'برند مورد نظر یافت نشد',
+    statusMessage: "برند مورد نظر یافت نشد",
   });
 }
 
@@ -43,7 +43,7 @@ const brand = computed<Brand | null>(
 if (!brand.value) {
   throw createError({
     statusCode: 404,
-    statusMessage: 'برند مورد نظر یافت نشد',
+    statusMessage: "برند مورد نظر یافت نشد",
   });
 }
 
@@ -72,7 +72,10 @@ if (brand.value?.slug) {
       },
       { redirectCode: 301 },
     );
-  } else if (decodedParam !== brand.value.slug || route.query.id !== undefined) {
+  } else if (
+    decodedParam !== brand.value.slug ||
+    route.query.id !== undefined
+  ) {
     await navigateTo(
       {
         path: `/brand/${encodeURIComponent(brand.value.slug)}`,
@@ -92,19 +95,24 @@ const canonicalUrl = computed(
 );
 
 const pageTitle = computed(() => {
-  const name = brand.value?.name || decodeURIComponent(rawSlug.value).replace(/-/g, ' ');
+  const name =
+    brand.value?.name || decodeURIComponent(rawSlug.value).replace(/-/g, " ");
   return `خرید محصولات برند ${name} | فروشگاه لوازم آرایشی نیمورا`;
 });
 
 const plainDescription = computed(() =>
-  (brand.value?.description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
+  (brand.value?.description || "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim(),
 );
 
 const pageDescription = computed(() => {
   if (plainDescription.value) {
     return plainDescription.value.slice(0, 160);
   }
-  const name = brand.value?.name || decodeURIComponent(rawSlug.value).replace(/-/g, ' ');
+  const name =
+    brand.value?.name || decodeURIComponent(rawSlug.value).replace(/-/g, " ");
   return `مشاهده قیمت و خرید انواع محصولات اصل برند ${name} با ضمانت اصالت کالا و ارسال سریع از فروشگاه اینترنتی نیمورا.`;
 });
 
@@ -115,62 +123,36 @@ useSeoMeta({
   ogDescription: () => pageDescription.value,
   ogImage: () => brand.value?.logo || `${siteUrl}/og-image.webp`,
   ogUrl: () => canonicalUrl.value,
-  ogType: 'website',
-  twitterCard: 'summary_large_image',
+  ogType: "website",
+  twitterCard: "summary_large_image",
 });
 
 useHead({
   link: [
     {
-      rel: 'canonical',
+      rel: "canonical",
       href: () => canonicalUrl.value,
     },
   ],
-  script: [
-    {
-      type: 'application/ld+json',
-      children: computed(() => {
-        if (!brand.value) return '{}';
-        const breadcrumbs = buildBrandBreadcrumb(brand.value);
-        return JSON.stringify({
-          '@context': 'https://schema.org',
-          '@type': 'BreadcrumbList',
-          itemListElement: breadcrumbs.map((item, index) => ({
-            '@type': 'ListItem',
-            position: index + 1,
-            name: item.label,
-            item: item.href ? `${siteUrl}${item.href}` : canonicalUrl.value,
-          })),
-        });
-      }),
-    },
-    {
-      type: 'application/ld+json',
-      children: computed(() => {
-        if (!brand.value) return '{}';
-        return JSON.stringify({
-          '@context': 'https://schema.org',
-          '@type': 'CollectionPage',
-          name: brand.value.name,
-          description: pageDescription.value,
-          url: canonicalUrl.value,
-          isPartOf: {
-            '@type': 'WebSite',
-            name: 'Nimoura',
-            url: siteUrl,
-          },
-          ...(brand.value.subBrands?.length
-            ? {
-                hasPart: brand.value.subBrands.map((sb) => ({
-                  '@type': 'CollectionPage',
-                  name: sb.name,
-                  url: `${siteUrl}/brand/${encodeURIComponent(canonicalSlug.value)}/${encodeURIComponent(sb.slug || createSlug(sb.name))}`,
-                })),
-              }
-            : {}),
-        });
-      }),
-    },
-  ],
 });
+
+useSchemaOrg(
+  computed(() => {
+    if (!brand.value) return [];
+    return [
+      defineBreadcrumb({
+        itemListElement: buildBrandBreadcrumb(brand.value).map((item) => ({
+          name: item.label,
+          item: item.href ? `${siteUrl}${item.href}` : canonicalUrl.value,
+        })),
+      }),
+      defineWebPage({
+        "@type": "CollectionPage",
+        name: brand.value.name || pageTitle.value,
+        description: pageDescription.value,
+        url: canonicalUrl.value,
+      }),
+    ];
+  }),
+);
 </script>

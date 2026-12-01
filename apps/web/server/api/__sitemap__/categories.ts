@@ -1,12 +1,25 @@
 import type { SitemapUrlInput } from "#sitemap/types";
 import { categoryHref, decorateCategoryPaths } from "@nimoura/utils";
 import { apiFetch } from "../../utils/apiFetch";
-import { unwrapCollection, type SitemapCategory } from "../../types/sitemap";
+import {
+  unwrapCollection,
+  type CollectionResponse,
+  type SitemapCategory,
+} from "../../types/sitemap";
 
 export default defineSitemapEventHandler(async (event) => {
-  const response = await apiFetch(event, "/categories/tree");
+  let response: CollectionResponse<SitemapCategory>;
+  try {
+    response = await apiFetch<CollectionResponse<SitemapCategory>>(
+      event,
+      "/categories/tree",
+    );
+  } catch (err) {
+    console.error("[sitemap] Failed to fetch /categories/tree:", err);
+    return [];
+  }
 
-  const roots = unwrapCollection<SitemapCategory>(response as never);
+  const roots = unwrapCollection<SitemapCategory>(response);
   const decorated = decorateCategoryPaths(roots) as SitemapCategory[];
 
   const categories: SitemapCategory[] = [];
@@ -18,10 +31,23 @@ export default defineSitemapEventHandler(async (event) => {
   };
   collect(decorated);
 
-  return categories.map((category) => ({
-    loc: categoryHref(category),
-    changefreq: "weekly",
-    priority: 0.8,
-    lastmod: category.updatedAt || new Date().toISOString(),
-  })) satisfies SitemapUrlInput[];
+  const now = new Date().toISOString();
+  const seen = new Set<string>();
+  const entries: SitemapUrlInput[] = [];
+
+  for (const category of categories) {
+    const loc = categoryHref(category);
+    if (!loc || seen.has(loc)) continue;
+    seen.add(loc);
+    entries.push({
+      loc,
+      changefreq: "weekly",
+      priority: 0.8,
+      lastmod: category.updatedAt
+        ? new Date(category.updatedAt).toISOString()
+        : now,
+    });
+  }
+
+  return entries;
 });

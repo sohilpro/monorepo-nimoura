@@ -789,8 +789,6 @@ useSeoMeta({
   title: "شرایط و قوانین استفاده از فروشگاه | نیمورا (Nimoura)",
   description:
     "مطالعه شرایط و قوانین خرید اینترنتی، ضوابط بهداشتی محصولات آرایشی، حفظ حریم خصوصی کاربران، رویه ثبت و ارسال سفارش و تعهدات حقوقی فروشگاه اینترنتی نیمورا.",
-  keywords:
-    "قوانین نیمورا, شرایط استفاده نیمورا, حریم خصوصی نیمورا, قوانین مرجوعی آرایشی, قوانین خرید اینترنتی لوازم آرایشی, ضوابط تجارت الکترونیک نیمورا, ثبت شکایت نیمورا",
   ogTitle: "قوانین و مقررات فروشگاه اینترنتی نیمورا",
   ogDescription:
     "شرایط و قوانین عمومی استفاده، ثبت سفارش، حریم خصوصی، و ضوابط بهداشتی محصولات آرایشی و زیبایی در نیمورا.",
@@ -821,63 +819,28 @@ useHead({
       href: canonicalUrl,
     },
   ],
-  script: [
-    // ۱. WebPage Schema
-    {
-      type: "application/ld+json",
-      children: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "WebPage",
-        name: "قوانین و مقررات فروشگاه اینترنتی نیمورا",
-        description:
-          "شرایط و قوانین عمومی استفاده، ثبت سفارش، حریم خصوصی و ضوابط بهداشتی محصولات در فروشگاه اینترنتی نیمورا.",
-        url: canonicalUrl,
-        inLanguage: "fa-IR",
-        isPartOf: {
-          "@type": "WebSite",
-          name: "Nimoura",
-          url: siteUrl,
-        },
-      }),
-    },
-    // ۲. BreadcrumbList Schema
-    {
-      type: "application/ld+json",
-      children: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "صفحه اصلی",
-            item: siteUrl,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "قوانین و مقررات",
-            item: canonicalUrl,
-          },
-        ],
-      }),
-    },
-    // ۳. FAQPage Schema (Google Rich Snippets)
-    {
-      type: "application/ld+json",
-      children: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: rulesFaqs.map((faq) => ({
-          "@type": "Question",
-          name: faq.question,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: faq.answer,
-          },
-        })),
-      }),
-    },
-  ],
 });
+
+useSchemaOrg([
+  defineWebPage({
+    "@type": "FAQPage",
+    name: "قوانین و مقررات فروشگاه اینترنتی نیمورا",
+    description:
+      "شرایط و قوانین عمومی استفاده، ثبت سفارش، حریم خصوصی و ضوابط بهداشتی محصولات در فروشگاه اینترنتی نیمورا.",
+    url: canonicalUrl,
+    inLanguage: "fa-IR",
+  }),
+  defineBreadcrumb({
+    itemListElement: [
+      { name: "صفحه اصلی", item: siteUrl },
+      { name: "قوانین و مقررات", item: canonicalUrl },
+    ],
+  }),
+  ...rulesFaqs.map((faq) =>
+    defineQuestion({
+      name: faq.question,
+      acceptedAnswer: faq.answer,
+    }),
+  ),
+]);
 </script>

@@ -21,7 +21,7 @@ async function bootstrap() {
     : [
         'http://localhost:3000',
         'http://localhost:3001',
-        'https://nimoura.shop',
+        'https://nimoura.ir',
       ];
 
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {

@@ -21,9 +21,15 @@ const props = withDefaults(
     autoplay: 4500,
     contained: true,
     spacingClass: "mt-3 sm:mt-6",
-    // 🟢 نسبت استاندارد: موبایل بلندتر، تبلت متعادل، دسکتاپ عریض
-    heightClass: "aspect-[4/3] sm:aspect-[2/1] lg:aspect-[3/1]",
   },
+);
+
+// 🟢 نسبت استاندارد کاروسل: موبایل بلندتر، تبلت متعادل، دسکتاپ عریض
+// فقط برای carousel اعمال می‌شود؛ در چیدمان‌های Grid نسبت هر layout از CONFIG خودش
+// می‌آید و این پیش‌فرض نباید آن را بازنویسی کند (وگرنه grid-4 روی دسکتاپ 3:1 می‌شد).
+const CAROUSEL_HEIGHT_CLASS = "aspect-[4/3] sm:aspect-[2/1] lg:aspect-[3/1]";
+const carouselHeightClass = computed(
+  () => props.heightClass ?? CAROUSEL_HEIGHT_CLASS,
 );
 
 const { banners, loading, start } = useBanners(() => props.positionKey, {
@@ -85,14 +91,14 @@ if (props.lazy) {
       <div
         v-if="loading"
         class="w-full animate-pulse rounded-2xl bg-nimoura-primary/10"
-        :class="heightClass"
+        :class="carouselHeightClass"
       />
       <BannersCarousel
         v-else
         :key="listKey"
         :banners="banners"
         :autoplay="autoplay"
-        :height-class="heightClass"
+        :height-class="carouselHeightClass"
       />
     </template>
 

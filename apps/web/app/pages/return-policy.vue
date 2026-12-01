@@ -933,8 +933,6 @@ useSeoMeta({
   title: "رویه بازگرداندن کالا و ضمانت ۷ روزه مرجوعی | فروشگاه نیمورا",
   description:
     "راهنمای کامل رویه و شرایط بازگرداندن کالا در نیمورا؛ ضمانت ۷ روز بازگشت وجه، موازین بهداشتی لوازم آرایشی، قوانین استرداد هزینه و مراحل ثبت تیکت مرجوعی.",
-  keywords:
-    "رویه بازگرداندن کالا, قوانین مرجوعی لوازم آرایشی, ضمانت بازگشت وجه, مرجوعی نیمورا, شرایط پس دادن محصولات آرایشی, انصراف از خرید نیمورا, گارانتی اصالت نیمورا",
   ogTitle: "رویه بازگرداندن کالا و ضمانت ۷ روزه مرجوعی | نیمورا",
   ogDescription:
     "راهنمای جامع شرایط و رویه مرجوعی کالا، ضوابط بهداشتی محصولات آرایشی و استرداد وجه در نیمورا.",
@@ -966,90 +964,50 @@ useHead({
       href: canonicalUrl,
     },
   ],
-  script: [
-    // ۱. WebPage Schema
-    {
-      type: "application/ld+json",
-      children: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "WebPage",
-        name: "رویه بازگرداندن کالا و ضمانت ۷ روزه مرجوعی | فروشگاه نیمورا",
-        description:
-          "راهنمای کامل رویه و شرایط بازگرداندن کالا در نیمورا؛ ضمانت ۷ روز بازگشت وجه، موازین بهداشتی لوازم آرایشی و مراحل استرداد وجه.",
-        url: canonicalUrl,
-        inLanguage: "fa-IR",
-        isPartOf: {
-          "@type": "WebSite",
-          name: "Nimoura",
-          url: siteUrl,
-        },
-      }),
-    },
-    // ۲. BreadcrumbList Schema
-    {
-      type: "application/ld+json",
-      children: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "صفحه اصلی",
-            item: siteUrl,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "رویه بازگرداندن کالا",
-            item: canonicalUrl,
-          },
-        ],
-      }),
-    },
-    // ۳. FAQPage Schema (Google Rich Snippets)
-    {
-      type: "application/ld+json",
-      children: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: returnFaqs.map((faq) => ({
-          "@type": "Question",
-          name: faq.question,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: faq.answer,
-          },
-        })),
-      }),
-    },
-    // ۴. MerchantReturnPolicy Schema (Google Merchant Policy)
-    {
-      type: "application/ld+json",
-      children: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "MerchantReturnPolicy",
-        name: "قوانین و رویه مرجوعی فروشگاه نیمورا",
-        applicableCountry: "IR",
-        returnPolicyCategory:
-          "https://schema.org/MerchantReturnFiniteReturnWindow",
-        merchantReturnDays: 7,
-        returnMethod: "https://schema.org/ReturnByMail",
-        returnFees: "https://schema.org/ReturnFeesCustomerResponsibility",
-        refundType: "https://schema.org/FullRefund",
-        customerRemorseReturnFees:
-          "https://schema.org/ReturnFeesCustomerResponsibility",
-        itemDefectReturnFees: "https://schema.org/FreeReturn",
-        itemCondition: "https://schema.org/NewCondition",
-        restockingFee: {
-          "@type": "MonetaryAmount",
-          value: "0",
-          currency: "IRR",
-        },
-      }),
-    },
-  ],
 });
+
+useSchemaOrg([
+  defineWebPage({
+    "@type": "FAQPage",
+    name: "رویه بازگرداندن کالا و ضمانت ۷ روزه مرجوعی | فروشگاه نیمورا",
+    description:
+      "راهنمای کامل رویه و شرایط بازگرداندن کالا در نیمورا؛ ضمانت ۷ روز بازگشت وجه، موازین بهداشتی لوازم آرایشی و مراحل استرداد وجه.",
+    url: canonicalUrl,
+    inLanguage: "fa-IR",
+  }),
+  defineBreadcrumb({
+    itemListElement: [
+      { name: "صفحه اصلی", item: siteUrl },
+      { name: "رویه بازگرداندن کالا", item: canonicalUrl },
+    ],
+  }),
+  ...returnFaqs.map((faq) =>
+    defineQuestion({
+      name: faq.question,
+      acceptedAnswer: faq.answer,
+    }),
+  ),
+  {
+    "@type": "MerchantReturnPolicy",
+    name: "قوانین و رویه مرجوعی فروشگاه نیمورا",
+    applicableCountry: "IR",
+    returnPolicyCategory:
+      "https://schema.org/MerchantReturnFiniteReturnWindow",
+    merchantReturnDays: 7,
+    returnMethod: "https://schema.org/ReturnByMail",
+    returnFees: "https://schema.org/ReturnFeesCustomerResponsibility",
+    refundType: "https://schema.org/FullRefund",
+    customerRemorseReturnFees:
+      "https://schema.org/ReturnFeesCustomerResponsibility",
+    itemDefectReturnFees: "https://schema.org/FreeReturn",
+    itemCondition: "https://schema.org/NewCondition",
+    restockingFee: {
+      "@type": "MonetaryAmount",
+      value: "0",
+      currency: "IRR",
+    },
+  },
+]);
 </script>
 
 <style scoped>

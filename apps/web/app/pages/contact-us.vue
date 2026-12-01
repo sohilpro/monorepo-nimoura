@@ -862,8 +862,6 @@ useSeoMeta({
     "تماس با ما | راه‌های ارتباطی و پشتیبانی فروشگاه اینترنتی نیمورا (Nimoura)",
   description:
     "راه‌های ارتباط با فروشگاه آنلاین نیمورا؛ شماره تماس 09036039314، پشتیبانی واتساپ و تلگرام، و فرم ارسال پیام آنلاین به مشاوران تخصصی زیبایی.",
-  keywords:
-    "تماس با نیمورا, تلفن پشتیبانی نیمورا, پشتیبانی آنلاین نیمورا, پشتیبانی واتساپ نیمورا, مشاوره پوستی نیمورا, ارتباط با نیمورا, شماره تلفن نیمورا",
   ogTitle: "تماس با ما | پشتیبانی و ارتباط با فروشگاه اینترنتی نیمورا",
   ogDescription:
     "همیشه مشتاق شنیدن صدای شما هستیم؛ راه‌های ارتباط تلفنی، واتساپ، تلگرام و فرم ارسال پیام به مشاوران زیبایی نیمورا.",
@@ -895,70 +893,30 @@ useHead({
       href: canonicalUrl,
     },
   ],
-  script: [
-    // ۱. ContactPage Schema
-    {
-      type: "application/ld+json",
-      children: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "ContactPage",
-        name: "تماس با فروشگاه اینترنتی نیمورا",
-        description:
-          "صفحه راه‌های ارتباطی، شماره تماس، پشتیبانی آنلاین و فرم پیام به کارشناسان مشتریان فروشگاه اینترنتی نیمورا.",
-        url: canonicalUrl,
-        inLanguage: "fa-IR",
-        mainEntity: {
-          "@type": "OnlineStore",
-          name: "Nimoura",
-          alternateName: "نیمورا",
-          url: siteUrl,
-          telephone: "+989036039314",
-          email: "info@nimoura.ir",
-          description:
-            "فروشگاه آنلاین تخصصی محصولات مراقبت از پوست و آرایشی اورجینال",
-        },
-      }),
-    },
-    // ۲. BreadcrumbList Schema
-    {
-      type: "application/ld+json",
-      children: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "صفحه اصلی",
-            item: siteUrl,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "تماس با ما",
-            item: canonicalUrl,
-          },
-        ],
-      }),
-    },
-    // ۳. FAQPage Schema (Google Rich Snippets)
-    {
-      type: "application/ld+json",
-      children: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: contactFaqs.map((faq) => ({
-          "@type": "Question",
-          name: faq.question,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: faq.answer,
-          },
-        })),
-      }),
-    },
-  ],
 });
+
+useSchemaOrg([
+  defineWebPage({
+    "@type": "ContactPage",
+    name: "تماس با فروشگاه اینترنتی نیمورا",
+    description:
+      "صفحه راه‌های ارتباطی، شماره تماس، پشتیبانی آنلاین و فرم پیام به کارشناسان مشتریان فروشگاه اینترنتی نیمورا.",
+    url: canonicalUrl,
+    inLanguage: "fa-IR",
+  }),
+  defineBreadcrumb({
+    itemListElement: [
+      { name: "صفحه اصلی", item: siteUrl },
+      { name: "تماس با ما", item: canonicalUrl },
+    ],
+  }),
+  ...contactFaqs.map((faq) =>
+    defineQuestion({
+      name: faq.question,
+      acceptedAnswer: faq.answer,
+    }),
+  ),
+]);
 </script>
 
 <style scoped>

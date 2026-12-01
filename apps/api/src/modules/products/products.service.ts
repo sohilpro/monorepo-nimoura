@@ -831,6 +831,25 @@ export class ProductsService {
       throw new NotFoundException('دسته‌بندی مورد نظر یافت نشد');
     }
 
+    // ۱-ب. زیردسته‌های مستقیم به همراه تعداد محصولات فعالشان (شامل فرزندانشان)
+    const directChildren = await categoryRepo.find({
+      where: { parent: { id: currentCategory.id } },
+      select: { id: true, name: true, slug: true, sortOrder: true },
+      order: { sortOrder: 'ASC', id: 'ASC' },
+      loadEagerRelations: false,
+    });
+    const childCounts = directChildren.length
+      ? await this.categoryTree.countActiveProductsByDirectChild(
+          currentCategory.id,
+        )
+      : new Map<number, number>();
+    const subcategories = directChildren.map((child) => ({
+      id: child.id,
+      name: child.name,
+      slug: child.slug,
+      productsCount: childCounts.get(child.id) ?? 0,
+    }));
+
     // ۲. شناسه این دسته‌بندی و تمام زیردسته‌های آن
     const ids = await this.categoryTree.getTreeIds(currentCategory.id);
     if (!ids.length) {
@@ -839,6 +858,7 @@ export class ProductsService {
         products: [],
         ...emptyResult,
         category: currentCategory,
+        subcategories,
       };
     }
 
@@ -889,6 +909,7 @@ export class ProductsService {
       totalPages: result.totalPages,
       hasNextPage: result.hasNextPage,
       hasPrevPage: result.hasPrevPage,
+      subcategories,
       category: {
         id: currentCategory.id,
         name: currentCategory.name,

@@ -34,6 +34,7 @@
     "embla-carousel-autoplay": "^8.6.0",
     "embla-carousel-vue": "^8.6.0",
     "nuxt": "^4.4.8",
+    "nuxt-schema-org": "^7.1.2",
     "postprocessing": "^6.39.5",
     "primeicons": "^7.0.0",
     "primevue": "^4.5.5",

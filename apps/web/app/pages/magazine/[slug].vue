@@ -43,62 +43,11 @@ const pageDescription = computed(
 
 useHead(() => {
   if (!article.value) return {};
-
-  const articleSchema = {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    headline: article.value.title,
-    description: article.value.summary,
-    image: article.value.coverImage ? [article.value.coverImage] : [],
-    datePublished: article.value.publishedAt,
-    dateModified: (article.value as any).updatedAt || article.value.publishedAt,
-    author: {
-      "@type": "Person",
-      name: article.value.author?.name || "تحریریه نیمورا",
-    },
-    publisher: {
-      "@type": "Organization",
-      name: "فروشگاه و مجله زیبایی نیمورا",
-      logo: {
-        "@type": "ImageObject",
-        url: "https://nimoura.ir/logo.png",
-      },
-    },
-  };
-
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "صفحه اصلی",
-        item: "https://nimoura.ir/",
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "مجله زیبایی",
-        item: "https://nimoura.ir/magazine",
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: article.value.category?.name || "مقالات",
-        item: `https://nimoura.ir/magazine?category=${article.value.category?.slug}`,
-      },
-      {
-        "@type": "ListItem",
-        position: 4,
-        name: article.value.title,
-        item: `https://nimoura.ir/magazine/${article.value.slug}`,
-      },
-    ],
-  };
+  const canonicalUrl = `https://nimoura.ir/magazine/${article.value.slug}`;
 
   return {
     title: pageTitle.value,
+    link: [{ rel: "canonical", href: canonicalUrl }],
     meta: [
       { name: "description", content: pageDescription.value },
       { name: "keywords", content: article.value.metaKeywords || "" },
@@ -112,7 +61,7 @@ useHead(() => {
       },
       {
         property: "og:url",
-        content: `https://nimoura.ir/magazine/${article.value.slug}`,
+        content: canonicalUrl,
       },
       // Twitter
       { name: "twitter:card", content: "summary_large_image" },
@@ -123,18 +72,41 @@ useHead(() => {
         content: article.value.coverImage || "https://nimoura.ir/og-image.webp",
       },
     ],
-    script: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify(articleSchema),
-      },
-      {
-        type: "application/ld+json",
-        children: JSON.stringify(breadcrumbSchema),
-      },
-    ],
   };
 });
+
+useSchemaOrg(
+  computed(() => {
+    if (!article.value) return [];
+    const a = article.value;
+    return [
+      defineArticle({
+        headline: a.title,
+        description: a.summary,
+        image: a.coverImage ? [a.coverImage] : [],
+        datePublished: a.publishedAt,
+        dateModified: (a as any).updatedAt || a.publishedAt,
+        author: {
+          name: a.author?.name || "تحریریه نیمورا",
+        },
+      }),
+      defineBreadcrumb({
+        itemListElement: [
+          { name: "صفحه اصلی", item: "https://nimoura.ir/" },
+          { name: "مجله زیبایی", item: "https://nimoura.ir/magazine" },
+          {
+            name: a.category?.name || "مقالات",
+            item: `https://nimoura.ir/magazine?category=${a.category?.slug}`,
+          },
+          {
+            name: a.title,
+            item: `https://nimoura.ir/magazine/${a.slug}`,
+          },
+        ],
+      }),
+    ];
+  }),
+);
 
 // نوار پیشرفت مطالعه مقاله
 const readingProgress = ref(0);

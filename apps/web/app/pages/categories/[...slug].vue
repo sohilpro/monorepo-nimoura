@@ -10,8 +10,13 @@
 </template>
 
 <script setup lang="ts">
-import { buildCategoryBreadcrumb, buildCategoryPath, createSlug, findCategoryPath } from '@nimoura/utils';
-import type { Category } from '@nimoura/shared-types';
+import {
+  buildCategoryBreadcrumb,
+  buildCategoryPath,
+  createSlug,
+  findCategoryPath,
+} from "@nimoura/utils";
+import type { Category } from "@nimoura/shared-types";
 
 definePageMeta({
   key: (route) => route.fullPath,
@@ -19,7 +24,7 @@ definePageMeta({
 
 const route = useRoute();
 const config = useRuntimeConfig();
-const siteUrl = config.public?.baseURL || 'https://nimoura.shop';
+const siteUrl = config.public?.baseURL || "https://nimoura.ir";
 
 // مسیر دستهبندی به صورت سلسلهمراتب است: /categories/makeup/eye-makeup/mascara
 const segments = computed<string[]>(() => {
@@ -30,8 +35,8 @@ const segments = computed<string[]>(() => {
 
 // آخرینSegment اسلاگ دسته است؛ آدرس قدیمی /categories/:id/:slug هم پشتیبانی میشود
 const identifier = computed(() => {
-  const first = segments.value[0] ?? '';
-  return /^\d+$/.test(first) ? first : (segments.value.at(-1) ?? '');
+  const first = segments.value[0] ?? "";
+  return /^\d+$/.test(first) ? first : (segments.value.at(-1) ?? "");
 });
 
 const { data: catResponse, error: catError } = await useFetch<any>(
@@ -42,7 +47,7 @@ const { data: catResponse, error: catError } = await useFetch<any>(
 if (catError.value) {
   throw createError({
     statusCode: catError.value.statusCode || 404,
-    statusMessage: 'دستهبندی مورد نظر یافت نشد',
+    statusMessage: "دستهبندی مورد نظر یافت نشد",
   });
 }
 
@@ -51,8 +56,8 @@ const category = computed<Category | null>(
 );
 
 // درخت دستهبندی مسیر رسمی هر دسته را مشخص میکند (همان کلید کشی که در layout استفاده میشود)
-const { data: treeResponse } = await useFetch<any>('/api/categories/tree', {
-  key: 'categories-tree',
+const { data: treeResponse } = await useFetch<any>("/api/categories/tree", {
+  key: "categories-tree",
 });
 const categoryTree = computed<any[]>(() =>
   Array.isArray(treeResponse.value)
@@ -63,7 +68,7 @@ const categoryTree = computed<any[]>(() =>
 // پارامترهای مسیر توسط router دکد میشوند، پس مقایسه را روی مسیر دکدشده انجام میدهیم
 function decodePath(path: string): string {
   return path
-    .split('/')
+    .split("/")
     .filter(Boolean)
     .map((segment) => {
       try {
@@ -72,10 +77,10 @@ function decodePath(path: string): string {
         return segment;
       }
     })
-    .join('/');
+    .join("/");
 }
 
-const visitedPath = computed(() => decodePath(segments.value.join('/')));
+const visitedPath = computed(() => decodePath(segments.value.join("/")));
 
 const canonicalPath = computed(() => {
   const cat = category.value;
@@ -91,14 +96,17 @@ const canonicalPath = computed(() => {
 
 const canonicalHref = computed(() =>
   canonicalPath.value
-    .split('/')
+    .split("/")
     .filter(Boolean)
     .map((segment) => encodeURIComponent(segment))
-    .join('/'),
+    .join("/"),
 );
 
 // آدرسهای تخت قدیمی و اسلاگهای تغییرکرده را به مسیر سلسلهمراتب ریدایرکت میکنیم
-if (canonicalHref.value && decodePath(canonicalHref.value) !== visitedPath.value) {
+if (
+  canonicalHref.value &&
+  decodePath(canonicalHref.value) !== visitedPath.value
+) {
   await navigateTo(
     {
       path: `/categories/${canonicalHref.value}`,
@@ -116,7 +124,7 @@ const pageTitle = computed(() => {
   if (category.value?.seoTitle?.trim()) return category.value.seoTitle.trim();
   const name =
     category.value?.name ||
-    decodeURIComponent(segments.value.at(-1) || '').replace(/-/g, ' ');
+    decodeURIComponent(segments.value.at(-1) || "").replace(/-/g, " ");
   return `خرید انواع ${name} | فروشگاه لوازم آرایشی نیمورا`;
 });
 
@@ -126,7 +134,7 @@ const pageDescription = computed(() => {
   }
   const name =
     category.value?.name ||
-    decodeURIComponent(segments.value.at(-1) || '').replace(/-/g, ' ');
+    decodeURIComponent(segments.value.at(-1) || "").replace(/-/g, " ");
   return `مشاهده قیمت و خرید بهترین محصولات ${name} با ضمانت اصالت کالا، نقد و بررسی و ارسال سریع از فروشگاه اینترنتی نیمورا.`;
 });
 
@@ -136,62 +144,36 @@ useSeoMeta({
   ogTitle: () => pageTitle.value,
   ogDescription: () => pageDescription.value,
   ogUrl: () => canonicalUrl.value,
-  ogType: 'website',
-  twitterCard: 'summary_large_image',
+  ogType: "website",
+  twitterCard: "summary_large_image",
 });
 
 useHead({
   link: [
     {
-      rel: 'canonical',
+      rel: "canonical",
       href: () => canonicalUrl.value,
     },
   ],
-  script: [
-    {
-      type: 'application/ld+json',
-      innerHTML: computed(() => {
-        if (!category.value) return '{}';
-        const breadcrumbs = buildCategoryBreadcrumb(category.value);
-        return JSON.stringify({
-          '@context': 'https://schema.org',
-          '@type': 'BreadcrumbList',
-          itemListElement: breadcrumbs.map((item, index) => ({
-            '@type': 'ListItem',
-            position: index + 1,
-            name: item.label,
-            item: item.href ? `${siteUrl}${item.href}` : canonicalUrl.value,
-          })),
-        });
-      }),
-    },
-    {
-      type: 'application/ld+json',
-      innerHTML: computed(() => {
-        if (!category.value) return '{}';
-        return JSON.stringify({
-          '@context': 'https://schema.org',
-          '@type': 'CollectionPage',
-          name: category.value.name,
-          description: pageDescription.value,
-          url: canonicalUrl.value,
-          isPartOf: {
-            '@type': 'WebSite',
-            name: 'Nimoura',
-            url: siteUrl,
-          },
-          ...(category.value.children?.length
-            ? {
-                hasPart: category.value.children.map((child) => ({
-                  '@type': 'CollectionPage',
-                  name: child.name,
-                  url: `${canonicalUrl.value}/${encodeURIComponent(child.slug || createSlug(child.name))}`,
-                })),
-              }
-            : {}),
-        });
-      }),
-    },
-  ],
 });
+
+useSchemaOrg(
+  computed(() => {
+    if (!category.value) return [];
+    return [
+      defineBreadcrumb({
+        itemListElement: buildCategoryBreadcrumb(category.value).map((item) => ({
+          name: item.label,
+          item: item.href ? `${siteUrl}${item.href}` : canonicalUrl.value,
+        })),
+      }),
+      defineWebPage({
+        "@type": "CollectionPage",
+        name: category.value.name || pageTitle.value,
+        description: pageDescription.value,
+        url: canonicalUrl.value,
+      }),
+    ];
+  }),
+);
 </script>

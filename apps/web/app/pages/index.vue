@@ -120,19 +120,24 @@
 </template>
 
 <script setup lang="ts">
-import { categoryHref as buildCategoryHref, createSlug } from '@nimoura/utils';
-import type { ProductTab } from '~/components/Utils/ProductSliderTabs.vue';
+import { categoryHref as buildCategoryHref, createSlug } from "@nimoura/utils";
+import type { ProductTab } from "~/components/Utils/ProductSliderTabs.vue";
 
 const { categories } = useCategories();
 
-function findCategoryNode(idOrName: number | string): { id: number; name: string; slug: string } | null {
+function findCategoryNode(
+  idOrName: number | string,
+): { id: number; name: string; slug: string } | null {
   const stack = [...(categories.value ?? [])];
   while (stack.length) {
     const node = stack.shift()!;
-    if (typeof idOrName === 'number' && node.id === idOrName) {
+    if (typeof idOrName === "number" && node.id === idOrName) {
       return node;
     }
-    if (typeof idOrName === 'string' && (node.name?.trim() === idOrName.trim() || node.slug === idOrName.trim())) {
+    if (
+      typeof idOrName === "string" &&
+      (node.name?.trim() === idOrName.trim() || node.slug === idOrName.trim())
+    ) {
       return node;
     }
     if (node.children?.length) {
@@ -159,73 +164,71 @@ function categoryEndpoint(name: string, fallbackId: number): string {
 // تب‌های دسته‌بندی‌های آرایشی و زیبایی برای ProductSliderTabs
 const beautyTabs = computed<ProductTab[]>(() => [
   {
-    id: 'cosmetics',
-    label: 'لوازم آرایشی',
-    endpoint: categoryEndpoint('لوازم آرایشی', 1),
-    href: categoryHref(1, 'لوازم آرایشی'),
+    id: "cosmetics",
+    label: "لوازم آرایشی",
+    endpoint: categoryEndpoint("لوازم آرایشی", 1),
+    href: categoryHref(1, "لوازم آرایشی"),
   },
   {
-    id: 'eye-makeup',
-    label: 'آرایش چشم و مژه',
-    endpoint: categoryEndpoint('آرایش چشم', 2),
-    href: categoryHref(2, 'آرایش چشم'),
+    id: "eye-makeup",
+    label: "آرایش چشم و مژه",
+    endpoint: categoryEndpoint("آرایش چشم", 2),
+    href: categoryHref(2, "آرایش چشم"),
   },
   {
-    id: 'skincare',
-    label: 'مراقبت از پوست',
-    endpoint: categoryEndpoint('مراقبت پوستی', 4),
-    href: categoryHref(4, 'مراقبت پوستی'),
+    id: "skincare",
+    label: "مراقبت از پوست",
+    endpoint: categoryEndpoint("مراقبت پوستی", 4),
+    href: categoryHref(4, "مراقبت پوستی"),
   },
   {
-    id: 'haircare',
-    label: 'مراقبت و سلامت مو',
-    endpoint: categoryEndpoint('مراقبت از مو', 5),
-    href: categoryHref(5, 'مراقبت از مو'),
+    id: "haircare",
+    label: "مراقبت و سلامت مو",
+    endpoint: categoryEndpoint("مراقبت از مو", 5),
+    href: categoryHref(5, "مراقبت از مو"),
   },
 ]);
 
 const config = useRuntimeConfig();
-const siteUrl = config.public?.baseURL || 'https://nimoura.shop';
+const siteUrl = config.public?.baseURL || "https://nimoura.ir";
 
 useSeoMeta({
-  title: 'فروشگاه لوازم آرایشی و زیبایی نیمورا | خرید آنلاین با ضمانت اصالت',
+  title: "فروشگاه لوازم آرایشی و زیبایی نیمورا | خرید آنلاین با ضمانت اصالت",
   description:
-    'خرید انواع لوازم آرایشی، مراقبت پوستی و زیبایی از برندهای معتبر جهانی با ضمانت اصالت کالا، بهترین قیمت و ارسال سریع در فروشگاه اینترنتی نیمورا.',
-  ogTitle: 'فروشگاه لوازم آرایشی و بهداشتی نیمورا',
+    "خرید انواع لوازم آرایشی، مراقبت پوستی و زیبایی از برندهای معتبر جهانی با ضمانت اصالت کالا، بهترین قیمت و ارسال سریع در فروشگاه اینترنتی نیمورا.",
+  ogTitle: "فروشگاه لوازم آرایشی و بهداشتی نیمورا",
   ogDescription:
-    'خرید اینترنتی محصولات آرایشی، پوستی و مراقبتی با بالاترین کیفیت و تضمین اصالت.',
+    "خرید اینترنتی محصولات آرایشی، پوستی و مراقبتی با بالاترین کیفیت و تضمین اصالت.",
   ogImage: `${siteUrl}/og-image.webp`,
   ogUrl: siteUrl,
-  twitterCard: 'summary_large_image',
+  twitterCard: "summary_large_image",
 });
 
 useHead({
   link: [
     {
-      rel: 'canonical',
+      rel: "canonical",
       href: siteUrl,
     },
   ],
-  script: [
-    {
-      type: 'application/ld+json',
-      children: JSON.stringify({
-        '@context': 'https://schema.org',
-        '@type': 'Organization',
-        name: 'Nimoura',
-        alternateName: 'نیمورا',
-        url: siteUrl,
-        logo: `${siteUrl}/logo/favicon_256x256.png`,
-        description:
-          'فروشگاه آنلاین محصولات آرایشی، بهداشتی و مراقبت پوست و مو نیمورا.',
-        contactPoint: {
-          '@type': 'ContactPoint',
-          contactType: 'customer support',
-          areaServed: 'IR',
-          availableLanguage: 'Persian',
-        },
-      }),
-    },
-  ],
 });
+
+useSchemaOrg([
+  defineWebSite({
+    name: "Nimoura",
+    alternateName: "نیمورا",
+    url: siteUrl,
+    inLanguage: "fa-IR",
+    potentialAction: [
+      defineSearchAction({
+        target: `${siteUrl}/search?q={search_term_string}`,
+      }),
+    ],
+  }),
+  defineWebPage({
+    name: "فروشگاه لوازم آرایشی و زیبایی نیمورا",
+    description:
+      "فروشگاه آنلاین محصولات آرایشی، بهداشتی و مراقبت پوست و مو نیمورا.",
+  }),
+]);
 </script>

@@ -136,7 +136,7 @@ watch(
       <!-- بلوک اسلایدر محصول درون متن -->
       <div
         v-else-if="block.type === 'slider' && block.ids"
-        class="in-content-slider my-10 rounded-3xl bg-white border border-nimoura-border/40 p-4 sm:p-6 shadow-xs"
+        class="in-content-slider my-10 rounded-3xl bg-white"
       >
         <UtilsProductSlider
           :title="block.title || 'محصولات پیشنهادی'"

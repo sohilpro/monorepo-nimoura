@@ -1,17 +1,23 @@
 <script setup lang="ts">
+import Button from "primevue/button";
+import Tag from "primevue/tag";
 import type { Article } from "~~/server/types/magazine";
 import type { TocItem } from "~/components/Magazine/Article/Toc.vue";
 
-definePageMeta({ layout: 'magazine' });
+definePageMeta({ layout: "magazine" });
 
 const route = useRoute();
 const slug = computed(() => route.params.slug as string);
 const toast = useAppToast();
 
-// دریافت اطلاعات مقاله و مطالب مرتبط
-const { data, pending, error } = await useAsyncData(
-  `magazine-article-${slug.value}`,
-  () => $fetch<{ article: Article; related: Article[] }>(`/api/magazine/articles/${slug.value}`)
+// دریافت اطلاعات مقاله و مطالب مرتبط (واکنش‌گرا به تغییر اسلاگ)
+const { data, error } = await useAsyncData(
+  () => `magazine-article-${slug.value}`,
+  () =>
+    $fetch<{ article: Article; related: Article[] }>(
+      `/api/magazine/articles/${slug.value}`,
+    ),
+  { watch: [slug] },
 );
 
 const article = computed<Article | null>(() => {
@@ -35,10 +41,11 @@ if (error.value || !article.value) {
 
 // سئو و متادیتا
 const pageTitle = computed(
-  () => article.value?.metaTitle || `${article.value?.title} | مجله زیبایی نیمورا`
+  () =>
+    article.value?.metaTitle || `${article.value?.title} | مجله زیبایی نیمورا`,
 );
 const pageDescription = computed(
-  () => article.value?.metaDescription || article.value?.summary
+  () => article.value?.metaDescription || article.value?.summary,
 );
 
 useHead(() => {
@@ -51,7 +58,6 @@ useHead(() => {
     meta: [
       { name: "description", content: pageDescription.value },
       { name: "keywords", content: article.value.metaKeywords || "" },
-      // OpenGraph
       { property: "og:title", content: pageTitle.value },
       { property: "og:description", content: pageDescription.value },
       { property: "og:type", content: "article" },
@@ -59,11 +65,7 @@ useHead(() => {
         property: "og:image",
         content: article.value.coverImage || "https://nimoura.ir/og-image.webp",
       },
-      {
-        property: "og:url",
-        content: canonicalUrl,
-      },
-      // Twitter
+      { property: "og:url", content: canonicalUrl },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: pageTitle.value },
       { name: "twitter:description", content: pageDescription.value },
@@ -113,60 +115,77 @@ const readingProgress = ref(0);
 function updateReadingProgress() {
   const scrollTop = window.scrollY || document.documentElement.scrollTop;
   const docHeight =
-    document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    document.documentElement.scrollHeight -
+    document.documentElement.clientHeight;
   if (docHeight > 0) {
-    readingProgress.value = Math.min(100, Math.max(0, (scrollTop / docHeight) * 100));
+    readingProgress.value = Math.min(
+      100,
+      Math.max(0, (scrollTop / docHeight) * 100),
+    );
   }
+}
+
+// مدیریت فهرست مطالب (TOC) و رصد اسکرول
+const tocItems = ref<TocItem[]>([]);
+const activeHeadingId = ref<string>("");
+let headingObserver: IntersectionObserver | null = null;
+
+function initHeadingObserver() {
+  headingObserver?.disconnect();
+  headingObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          activeHeadingId.value = entry.target.id;
+        }
+      });
+    },
+    {
+      rootMargin: "-90px 0px -65% 0px",
+      threshold: 0,
+    },
+  );
+
+  document.querySelectorAll("h2[id], h3[id]").forEach((el) => {
+    headingObserver?.observe(el);
+  });
+}
+
+function onHeadingsExtracted(items: TocItem[]) {
+  tocItems.value = items;
+  if (items.length > 0 && !activeHeadingId.value) {
+    activeHeadingId.value = items[0]!.id;
+  }
+  nextTick(() => {
+    initHeadingObserver();
+  });
 }
 
 onMounted(() => {
   window.addEventListener("scroll", updateReadingProgress, { passive: true });
-});
-
-onUnmounted(() => {
-  window.removeEventListener("scroll", updateReadingProgress);
-});
-
-// مدیریت فهرست مطالب (TOC)
-const tocItems = ref<TocItem[]>([]);
-const activeHeadingId = ref<string>("");
-
-function onHeadingsExtracted(items: TocItem[]) {
-  tocItems.value = items;
-}
-
-// ترکینگ اسکرول برای هایلایت سکشن فعال در TOC
-let headingObserver: IntersectionObserver | null = null;
-onMounted(() => {
   nextTick(() => {
-    headingObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            activeHeadingId.value = entry.target.id;
-          }
-        });
-      },
-      {
-        rootMargin: "-80px 0px -60% 0px",
-        threshold: 0,
-      }
-    );
-
-    document.querySelectorAll("h2[id], h3[id]").forEach((el) => {
-      headingObserver?.observe(el);
-    });
+    initHeadingObserver();
   });
 });
 
 onUnmounted(() => {
+  window.removeEventListener("scroll", updateReadingProgress);
   headingObserver?.disconnect();
 });
 
-// لایک مقاله
+// لایک مقاله (همگام‌سازی هنگام تغییر مقاله)
 const likeCount = ref(article.value?.likeCount ?? 0);
 const hasLiked = ref(false);
 const liking = ref(false);
+
+watch(
+  article,
+  (newArticle) => {
+    likeCount.value = newArticle?.likeCount ?? 0;
+    hasLiked.value = false;
+  },
+  { immediate: true },
+);
 
 async function toggleLike() {
   if (liking.value || !article.value) return;
@@ -199,7 +218,7 @@ async function toggleLike() {
   }
 }
 
-// اشتراک‌گذاری
+// اشتراک‌گذاری و اسکرول به نظرات
 function copyArticleLink() {
   const url = window.location.href;
   navigator.clipboard.writeText(url).then(() => {
@@ -224,6 +243,12 @@ function shareWhatsApp() {
   window.open(`https://api.whatsapp.com/send?text=${text}%20${url}`, "_blank");
 }
 
+function scrollToComments() {
+  document
+    .getElementById("comments-section")
+    ?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
 function formatDate(dateStr?: string) {
   if (!dateStr) return "";
   return new Date(dateStr).toLocaleDateString("fa-IR", {
@@ -235,132 +260,175 @@ function formatDate(dateStr?: string) {
 </script>
 
 <template>
-  <div v-if="article" class="bg-nimoura-base min-h-screen pb-20">
-    <!-- نوار چسبان پیشرفت مطالعه بالای صفحه -->
+  <div v-if="article" class="min-h-screen bg-nimoura-base pb-20" dir="rtl">
+    <!-- نوار چسبان پیشرفت مطالعه بالای صفحه (راست به چپ) -->
     <div
-      class="fixed top-0 left-0 right-0 z-50 h-1 bg-nimoura-primary transition-all duration-150"
+      class="fixed right-0 top-0 z-50 h-1 bg-nimoura-primary transition-all duration-150"
       :style="{ width: `${readingProgress}%` }"
     />
 
     <!-- ============ بخش هدر مقاله و بردکرامب ============ -->
-    <header class="border-b border-nimoura-border/30 bg-white/70 backdrop-blur-md pt-6 pb-8">
-      <div class="mx-auto max-w-5xl px-5 sm:px-8">
+    <header
+      class="border-b border-nimoura-border/40 bg-white/80 pb-7 pt-6 backdrop-blur-md sm:pb-9 sm:pt-8"
+    >
+      <div class="mx-auto max-w-6xl px-5 sm:px-8">
         <!-- مسیر راهنما (Breadcrumb) -->
-        <nav class="flex flex-wrap items-center gap-2 text-xs text-nimoura-text-500 mb-6">
-          <NuxtLink to="/" class="hover:text-nimoura-primary transition">خانه</NuxtLink>
-          <span class="text-nimoura-border">/</span>
-          <NuxtLink to="/magazine" class="hover:text-nimoura-primary transition">مجله زیبایی</NuxtLink>
-          <span class="text-nimoura-border">/</span>
+        <nav
+          aria-label="مسیر راهنما"
+          class="mb-5 flex flex-wrap items-center gap-1.5 text-xs text-nimoura-text-500"
+        >
           <NuxtLink
-            v-if="article.category"
-            :to="`/magazine?category=${article.category.slug}`"
-            class="text-nimoura-primary font-medium hover:underline"
+            to="/"
+            class="inline-flex items-center gap-1 transition hover:text-nimoura-primary"
           >
-            {{ article.category.name }}
+            <i class="pi pi-home !text-[11px]" />
+            <span>خانه</span>
           </NuxtLink>
+          <i class="pi pi-angle-left !text-[10px] text-nimoura-text-300" />
+          <NuxtLink
+            to="/magazine"
+            class="transition hover:text-nimoura-primary"
+          >
+            مجله زیبایی
+          </NuxtLink>
+          <template v-if="article.category">
+            <i class="pi pi-angle-left !text-[10px] text-nimoura-text-300" />
+            <NuxtLink
+              :to="`/magazine?category=${article.category.slug}`"
+              class="font-medium text-nimoura-primary hover:underline"
+            >
+              {{ article.category.name }}
+            </NuxtLink>
+          </template>
+          <i
+            class="pi pi-angle-left hidden !text-[10px] text-nimoura-text-300 sm:inline-block"
+          />
+          <span
+            class="hidden max-w-xs truncate text-nimoura-text-400 sm:inline-block"
+          >
+            {{ article.title }}
+          </span>
         </nav>
 
-        <!-- برچسب دسته‌بندی و ویژه -->
-        <div class="flex flex-wrap items-center gap-2 mb-4">
+        <!-- برچسب دسته‌بندی و پیشنهاد ویژه -->
+        <div class="mb-3.5 flex flex-wrap items-center gap-2">
           <Tag
             v-if="article.category?.name"
             :value="article.category.name"
             severity="secondary"
-            class="!rounded-full !border-0 !bg-nimoura-primary/10 !px-3.5 !py-1 !text-xs !font-bold !text-nimoura-primary"
+            class="!rounded-full !border !border-nimoura-primary/15 !bg-nimoura-primary/10 !px-3.5 !py-1 !text-xs !font-bold !text-nimoura-primary"
           />
           <Tag
             v-if="article.isFeatured"
-            value="✦ پیشنهاد ویژه"
+            value="✦ پیشنهاد ویژه سردبیر"
             severity="warn"
-            class="!rounded-full !border-0 !bg-nimoura-accent/40 !px-3 !py-1 !text-xs !font-semibold !text-nimoura-velvet"
+            class="!rounded-full !border-0 !bg-nimoura-accent/40 !px-3.5 !py-1 !text-xs !font-semibold !text-nimoura-velvet"
           />
         </div>
 
         <!-- تیتر اصلی مقاله (H1) -->
-        <h1 class="font-display font-extrabold text-2xl sm:text-4xl lg:text-5xl text-nimoura-velvet leading-tight sm:leading-snug mb-6">
+        <h1
+          class="mb-6 max-w-4xl font-modam text-2xl font-black leading-snug text-nimoura-velvet sm:text-3xl lg:text-4xl lg:leading-tight"
+        >
           {{ article.title }}
         </h1>
 
-        <!-- نوار اطلاعات متای مقاله (نویسنده، تاریخ، زمان مطالعه، دکمه‌های لایک و اشتراک) -->
-        <div class="flex flex-wrap items-center justify-between gap-4 border-t border-nimoura-border/30 pt-4">
-          <!-- مشخصات نویسنده و زمان -->
+        <!-- نوار اطلاعات متای مقاله -->
+        <div
+          class="flex flex-wrap items-center justify-between gap-4 border-t border-nimoura-border/30 pt-4"
+        >
+          <!-- مشخصات نویسنده و زمان مطالعه -->
           <div class="flex items-center gap-3">
-            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-nimoura-accent/25 overflow-hidden border border-nimoura-primary/20">
+            <div
+              class="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-nimoura-primary/20 bg-nimoura-accent/25"
+            >
               <img
                 v-if="article.author?.avatar"
                 :src="formatImageUrl(article.author.avatar)"
                 :alt="article.author.name"
-                class="h-full w-full object-cover"
+                class="size-full object-cover"
               />
               <span v-else class="text-xs font-bold text-nimoura-velvet">
-                {{ article.author?.name?.charAt(0) || 'ن' }}
+                {{ article.author?.name?.charAt(0) || "ن" }}
               </span>
             </div>
             <div>
-              <p class="font-display text-xs sm:text-sm font-bold text-nimoura-velvet">
-                {{ article.author?.name || 'تحریریه زیبایی نیمورا' }}
+              <p
+                class="font-display text-xs font-bold text-nimoura-velvet sm:text-sm"
+              >
+                {{ article.author?.name || "تحریریه زیبایی نیمورا" }}
               </p>
-              <div class="flex items-center gap-2 text-[11px] text-nimoura-text-400 mt-0.5">
+              <div
+                class="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-nimoura-text-400"
+              >
                 <span>{{ formatDate(article.publishedAt) }}</span>
-                <span>·</span>
+                <span>•</span>
                 <span>{{ article.readingTime || 4 }} دقیقه مطالعه</span>
-                <span>·</span>
-                <span class="flex items-center gap-1">
-                  <i class="pi pi-eye text-[10px]" />
+                <span>•</span>
+                <span class="inline-flex items-center gap-1">
+                  <i class="pi pi-eye !text-[10px]" />
                   {{ article.viewCount || 0 }} بازدید
                 </span>
               </div>
             </div>
           </div>
 
-          <!-- دکمه‌های تعاملی لایک و اشتراک‌گذاری -->
+          <!-- دکمه‌های تعاملی لایک، دیدگاه و اشتراک‌گذاری -->
           <div class="flex items-center gap-2">
-            <!-- دکمه لایک -->
             <Button
               type="button"
               :icon="hasLiked ? 'pi pi-heart-fill' : 'pi pi-heart'"
               :label="String(likeCount)"
               severity="secondary"
               :disabled="liking"
-              class="!inline-flex !items-center !gap-1.5 !rounded-full !px-3.5 !py-1.5 !text-xs !font-bold !shadow-xs"
+              class="!inline-flex !h-9 !items-center !gap-1.5 !rounded-full !px-3.5 !py-0 !text-xs !font-bold !shadow-2xs transition-all"
               :class="
                 hasLiked
                   ? '!border-nimoura-primary !bg-nimoura-primary !text-white'
-                  : '!border-nimoura-border/50 !bg-white !text-nimoura-text-600 hover:!border-nimoura-primary hover:!bg-nimoura-primary/5 hover:!text-nimoura-primary'
+                  : '!border-nimoura-border/60 !bg-white !text-nimoura-text-600 hover:!border-nimoura-primary hover:!bg-nimoura-primary/5 hover:!text-nimoura-primary'
               "
               @click="toggleLike"
             />
 
-            <!-- دکمه اشتراک گذاری تلگرام -->
+            <Button
+              type="button"
+              icon="pi pi-comments"
+              :label="String(article.commentCount || 0)"
+              severity="secondary"
+              title="مشاهده دیدگاه‌ها"
+              class="!inline-flex !h-9 !items-center !gap-1.5 !rounded-full !border-nimoura-border/60 !bg-white !px-3.5 !py-0 !text-xs !font-bold !text-nimoura-text-600 !shadow-2xs hover:!border-nimoura-primary hover:!text-nimoura-primary"
+              @click="scrollToComments"
+            />
+
+            <span class="mx-0.5 h-4 w-px bg-nimoura-border/50" />
+
             <Button
               type="button"
               icon="pi pi-telegram"
               severity="secondary"
               title="اشتراک در تلگرام"
               aria-label="اشتراک در تلگرام"
-              class="!inline-flex !size-8 !items-center !justify-center !rounded-full !border-nimoura-border/50 !bg-white !p-0 !text-xs !text-nimoura-text-600 !shadow-xs hover:!border-nimoura-primary hover:!bg-nimoura-primary hover:!text-white"
+              class="!inline-flex !size-9 !items-center !justify-center !rounded-full !border-nimoura-border/60 !bg-white !p-0 !text-xs !text-nimoura-text-600 !shadow-2xs hover:!border-blue-500 hover:!bg-blue-500 hover:!text-white"
               @click="shareTelegram"
             />
 
-            <!-- دکمه اشتراک واتساپ -->
             <Button
               type="button"
               icon="pi pi-whatsapp"
               severity="secondary"
               title="اشتراک در واتساپ"
               aria-label="اشتراک در واتساپ"
-              class="!inline-flex !size-8 !items-center !justify-center !rounded-full !border-nimoura-border/50 !bg-white !p-0 !text-xs !text-nimoura-text-600 !shadow-xs hover:!border-nimoura-success hover:!bg-nimoura-success hover:!text-white"
+              class="!inline-flex !size-9 !items-center !justify-center !rounded-full !border-nimoura-border/60 !bg-white !p-0 !text-xs !text-nimoura-text-600 !shadow-2xs hover:!border-nimoura-success hover:!bg-nimoura-success hover:!text-white"
               @click="shareWhatsApp"
             />
 
-            <!-- کپی لینک -->
             <Button
               type="button"
               icon="pi pi-link"
               severity="secondary"
               title="کپی لینک مقاله"
               aria-label="کپی لینک مقاله"
-              class="!inline-flex !size-8 !items-center !justify-center !rounded-full !border-nimoura-border/50 !bg-white !p-0 !text-xs !text-nimoura-text-600 !shadow-xs hover:!border-nimoura-primary hover:!bg-nimoura-primary hover:!text-white"
+              class="!inline-flex !size-9 !items-center !justify-center !rounded-full !border-nimoura-border/60 !bg-white !p-0 !text-xs !text-nimoura-text-600 !shadow-2xs hover:!border-nimoura-primary hover:!bg-nimoura-primary hover:!text-white"
               @click="copyArticleLink"
             />
           </div>
@@ -368,150 +436,295 @@ function formatDate(dateStr?: string) {
       </div>
     </header>
 
-    <!-- ============ تصویر کاور شاخص مقاله ============ -->
-    <div class="mx-auto max-w-5xl px-5 sm:px-8 mt-8">
-      <div class="relative overflow-hidden rounded-3xl border border-nimoura-border/40 shadow-sm aspect-[16/9] sm:aspect-[21/10] bg-nimoura-velvet/5">
-        <img
-          v-if="article.coverImage"
-          :src="formatImageUrl(article.coverImage)"
-          :alt="article.coverImageAlt || article.title"
-          class="h-full w-full object-cover"
-        />
-        <div v-else class="h-full w-full flex items-center justify-center bg-nimoura-accent/20 text-nimoura-velvet font-bold">
-          تصویر شاخص مقاله نیمورا
-        </div>
-      </div>
-      <p v-if="article.coverImageAlt" class="mt-2 text-center text-xs text-nimoura-text-400 italic">
-        {{ article.coverImageAlt }}
-      </p>
+    <!-- ============ ساختار اصلی دو ستونه (مقاله + سایدبار چسبان سرتاسری) ============ -->
+    <main class="mx-auto mt-8 max-w-6xl px-5 sm:mt-10 sm:px-8">
+      <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
+        <!-- ستون کناری (سایدبار ۴ ستونه): در دسکتاپ تا انتهای ستون اصلی پایین می‌آید -->
+        <aside class="order-2 lg:order-1 lg:col-span-4">
+          <div class="space-y-6 lg:sticky lg:top-5">
+            <!-- فهرست مطالب دسکتاپ -->
+            <div v-if="tocItems.length > 0" class="hidden lg:block">
+              <MagazineArticleToc
+                :items="tocItems"
+                :active-id="activeHeadingId"
+              />
+            </div>
 
-      <!-- جعبه خلاصه و چکیده مقاله (Lead summary) -->
-      <div v-if="article.summary" class="mt-8 rounded-2xl border-r-4 border-nimoura-primary bg-white p-5 sm:p-6 shadow-xs">
-        <p class="font-display text-sm sm:text-base font-medium leading-relaxed text-nimoura-velvet">
-          💡 {{ article.summary }}
-        </p>
-      </div>
-    </div>
-
-    <!-- ============ ساختار دو ستونه: متن مقاله + سایدبار فهرست ============ -->
-    <main class="mx-auto max-w-5xl px-5 sm:px-8 mt-10">
-      <div class="grid grid-cols-1 gap-10 lg:grid-cols-12">
-        <!-- ستون کناری دسکتاپ: فهرست مطالب و پروفایل نویسنده (۴ ستون) -->
-        <aside class="order-2 lg:order-1 lg:col-span-4 space-y-6">
-          <!-- فهرست مطالب خودکار -->
-          <MagazineArticleToc :items="tocItems" :active-id="activeHeadingId" />
-
-          <!-- کارت نویسنده -->
-          <div class="rounded-3xl border border-nimoura-border/40 bg-white p-6 shadow-xs">
-            <div class="flex items-center gap-3">
-              <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-nimoura-accent/30 overflow-hidden border border-nimoura-primary/20">
-                <img
-                  v-if="article.author?.avatar"
-                  :src="formatImageUrl(article.author.avatar)"
-                  :alt="article.author.name"
-                  class="h-full w-full object-cover"
-                />
-                <span v-else class="font-bold text-nimoura-velvet text-sm">
-                  {{ article.author?.name?.charAt(0) || 'ن' }}
-                </span>
+            <!-- کارت پروفایل نویسنده -->
+            <div
+              class="rounded-3xl border border-nimoura-border/40 bg-white p-5 shadow-xs sm:p-6"
+            >
+              <div class="flex items-center gap-3.5">
+                <div
+                  class="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-nimoura-primary/20 bg-nimoura-accent/30"
+                >
+                  <img
+                    v-if="article.author?.avatar"
+                    :src="formatImageUrl(article.author.avatar)"
+                    :alt="article.author.name"
+                    class="size-full object-cover"
+                  />
+                  <span v-else class="text-sm font-bold text-nimoura-velvet">
+                    {{ article.author?.name?.charAt(0) || "ن" }}
+                  </span>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <span class="text-[10px] font-bold text-nimoura-text-400">
+                    نویسنده مقاله
+                  </span>
+                  <h4
+                    class="truncate font-display text-sm font-bold text-nimoura-velvet"
+                  >
+                    {{ article.author?.name || "تحریریه نیمورا" }}
+                  </h4>
+                  <p
+                    class="mt-0.5 truncate text-xs font-medium text-nimoura-primary"
+                  >
+                    {{
+                      article.author?.jobTitle ||
+                      "کارشناس ارشد زیبایی و مراقبت پوست"
+                    }}
+                  </p>
+                </div>
               </div>
-              <div>
-                <h4 class="font-display text-sm font-bold text-nimoura-velvet">
-                  {{ article.author?.name || 'تحریریه نیمورا' }}
-                </h4>
-                <p class="text-xs text-nimoura-primary mt-0.5">
-                  {{ article.author?.jobTitle || 'کارشناس ارشد زیبایی و مراقبت پوست' }}
-                </p>
+              <p
+                v-if="article.author?.bio"
+                class="mt-3.5 border-t border-nimoura-border/30 pt-3.5 text-xs leading-relaxed text-nimoura-text-600"
+              >
+                {{ article.author.bio }}
+              </p>
+            </div>
+
+            <!-- بنر دعوت به خرید از فروشگاه نیمورا -->
+            <div
+              class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-nimoura-velvet via-nimoura-velvet to-nimoura-primary p-6 text-center text-white shadow-md"
+            >
+              <div
+                class="pointer-events-none absolute -left-10 -top-10 size-32 rounded-full bg-white/10 blur-2xl"
+              />
+              <span
+                class="mx-auto mb-3 flex size-11 items-center justify-center rounded-2xl bg-white/10 text-nimoura-accent backdrop-blur-xs"
+              >
+                <i class="pi pi-shield !text-xl" />
+              </span>
+              <h4 class="font-display text-base font-bold text-white">
+                ضمانت اصالت ۱۰۰٪ نیمورا
+              </h4>
+              <p class="mt-2 text-xs leading-6 text-white/80">
+                تمام محصولات معرفی‌شده در مجله نیمورا با تضمین اصالت کالا و
+                ارسال سریع به سراسر ایران عرضه می‌شوند.
+              </p>
+              <NuxtLink
+                to="/"
+                class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-nimoura-accent px-4 py-2.5 text-xs font-bold text-nimoura-velvet shadow-xs transition hover:bg-white"
+              >
+                <span>مشاهده فروشگاه نیمورا</span>
+                <i class="pi pi-arrow-left !text-[10px]" />
+              </NuxtLink>
+            </div>
+
+            <!-- نوار تعامل سریع شناور در سایدبار دسکتاپ -->
+            <div
+              class="hidden items-center justify-between rounded-2xl border border-nimoura-border/40 bg-white px-4 py-3 shadow-xs lg:flex"
+            >
+              <span class="text-xs font-bold text-nimoura-velvet">
+                این مطلب مفید بود؟
+              </span>
+              <div class="flex items-center gap-2">
+                <Button
+                  type="button"
+                  :icon="hasLiked ? 'pi pi-heart-fill' : 'pi pi-heart'"
+                  :label="String(likeCount)"
+                  severity="secondary"
+                  :disabled="liking"
+                  class="!inline-flex !h-8 !items-center !gap-1.5 !rounded-xl !px-3 !py-0 !text-xs !font-bold"
+                  :class="
+                    hasLiked
+                      ? '!border-nimoura-primary !bg-nimoura-primary !text-white'
+                      : '!border-nimoura-border/50 !bg-nimoura-base/60 !text-nimoura-text-600 hover:!border-nimoura-primary hover:!text-nimoura-primary'
+                  "
+                  @click="toggleLike"
+                />
+                <Button
+                  type="button"
+                  icon="pi pi-share-alt"
+                  severity="secondary"
+                  title="کپی لینک اشتراک‌گذاری"
+                  class="!inline-flex !size-8 !items-center !justify-center !rounded-xl !border-nimoura-border/50 !bg-nimoura-base/60 !p-0 !text-xs !text-nimoura-text-600 hover:!border-nimoura-primary hover:!text-nimoura-primary"
+                  @click="copyArticleLink"
+                />
               </div>
             </div>
-            <p v-if="article.author?.bio" class="mt-3 text-xs leading-relaxed text-nimoura-text-600 border-t border-nimoura-border/30 pt-3">
-              {{ article.author.bio }}
-            </p>
-          </div>
-
-          <!-- بنر دعوت به خرید با ارسال رایگان -->
-          <div class="rounded-3xl bg-gradient-to-br from-nimoura-primary to-nimoura-velvet p-6 text-white shadow-md text-center">
-            <i class="pi pi-shield text-2xl text-nimoura-accent mb-2" />
-            <h4 class="font-display text-base font-bold text-white">ضمانت اصالت ۱۰۰٪ نیمورا</h4>
-            <p class="mt-1.5 text-xs text-white/80 leading-relaxed">
-              تمام محصولات معرفی‌شده در مجله نیمورا با برچسب اصالت کالا و ارسال سریع به سراسر ایران عرضه می‌شوند.
-            </p>
-            <NuxtLink
-              to="/"
-              class="mt-4 inline-block rounded-xl bg-white px-4 py-2 text-xs font-bold text-nimoura-velvet shadow-sm hover:bg-nimoura-base transition"
-            >
-              مشاهده فروشگاه نیمورا
-            </NuxtLink>
           </div>
         </aside>
 
-        <!-- ستون اصلی متن مقاله (۸ ستون) -->
-        <article class="order-1 lg:order-2 lg:col-span-8 rounded-3xl border border-nimoura-border/30 bg-white p-6 sm:p-10 shadow-xs">
-          <!-- رندرکننده محتوای مقاله، استایل تیترها، جداول و اسلایدرهای درون متنی -->
-          <MagazineArticleContentRenderer
-            :content="article.content"
-            @headings-extracted="onHeadingsExtracted"
+        <!-- ستون اصلی محتوا (۸ ستون): کاور + خلاصه + متن مقاله + سوالات متداول + نظرات -->
+        <div class="order-1 min-w-0 space-y-8 lg:order-2 lg:col-span-8">
+          <!-- ۱. تصویر کاور شاخص مقاله -->
+          <figure
+            class="overflow-hidden rounded-3xl border border-nimoura-border/40 bg-white p-2 shadow-xs sm:p-3"
+          >
+            <div
+              class="relative aspect-[16/10] overflow-hidden rounded-2xl bg-nimoura-velvet/5 sm:aspect-[16/9]"
+            >
+              <img
+                v-if="article.coverImage"
+                :src="formatImageUrl(article.coverImage)"
+                :alt="article.coverImageAlt || article.title"
+                class="size-full object-cover"
+              />
+              <div
+                v-else
+                class="flex size-full items-center justify-center bg-nimoura-accent/20 font-bold text-nimoura-velvet"
+              >
+                تصویر شاخص مقاله نیمورا
+              </div>
+            </div>
+            <figcaption
+              v-if="article.coverImageAlt"
+              class="mt-2.5 px-2 text-center text-xs text-nimoura-text-400"
+            >
+              {{ article.coverImageAlt }}
+            </figcaption>
+          </figure>
+
+          <!-- ۲. جعبه خلاصه و چکیده مقاله (Lead Summary) -->
+          <div
+            v-if="article.summary"
+            class="relative overflow-hidden rounded-2xl border border-nimoura-primary/20 bg-white p-5 shadow-2xs sm:p-6"
+          >
+            <span
+              class="absolute bottom-0 right-0 top-0 w-1.5 bg-nimoura-primary"
+            />
+            <div class="flex items-start gap-3">
+              <span
+                class="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-xl bg-nimoura-primary/10 text-nimoura-primary"
+              >
+                <i class="pi pi-sparkles !text-xs" />
+              </span>
+              <div>
+                <span class="mb-1 block text-xs font-bold text-nimoura-primary">
+                  آنچه در این مقاله می‌خوانید:
+                </span>
+                <p
+                  class="font-display text-xs font-medium leading-7 text-nimoura-velvet sm:text-sm sm:leading-8"
+                >
+                  {{ article.summary }}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- ۳. فهرست مطالب ویژه موبایل و تبلت (در بالای مقاله) -->
+          <div v-if="tocItems.length > 0" class="lg:hidden">
+            <MagazineArticleToc
+              :items="tocItems"
+              :active-id="activeHeadingId"
+            />
+          </div>
+
+          <!-- ۴. بدنه اصلی متن مقاله -->
+          <article
+            class="rounded-3xl border border-nimoura-border/30 bg-white p-5 shadow-xs "
+          >
+            <MagazineArticleContentRenderer
+              :content="article.content"
+              @headings-extracted="onHeadingsExtracted"
+            />
+
+            <!-- برچسب‌های مقاله (Tags) -->
+            <div
+              v-if="article.tags && article.tags.length > 0"
+              class="mt-10 border-t border-nimoura-border/30 pt-6"
+            >
+              <span
+                class="mb-3 flex items-center gap-1.5 text-xs font-bold text-nimoura-velvet"
+              >
+                <i class="pi pi-tags text-xs text-nimoura-primary" />
+                <span>برچسب‌های این مقاله:</span>
+              </span>
+              <div class="flex flex-wrap gap-2">
+                <NuxtLink
+                  v-for="tag in article.tags"
+                  :key="tag.id"
+                  :to="`/magazine?tag=${tag.slug}`"
+                  class="transition"
+                >
+                  <Tag
+                    :value="`#${tag.name}`"
+                    severity="secondary"
+                    class="!rounded-full !border !border-nimoura-border/50 !bg-nimoura-base/60 !px-3.5 !py-1 !text-xs !font-medium !text-nimoura-text-600 transition-colors hover:!border-nimoura-primary hover:!bg-nimoura-primary hover:!text-white"
+                  />
+                </NuxtLink>
+              </div>
+            </div>
+
+            <!-- باکس بازخورد و لایک انتهای مقاله -->
+            <div
+              class="mt-8 flex flex-col items-center justify-between gap-4 rounded-2xl border border-nimoura-border/30 bg-nimoura-base/60 p-5 sm:flex-row"
+            >
+              <div class="text-center sm:text-right">
+                <p class="font-display text-sm font-bold text-nimoura-velvet">
+                  آیا این مقاله برای شما مفید و آموزنده بود؟
+                </p>
+                <p class="mt-0.5 text-xs text-nimoura-text-500">
+                  با ثبت امتیاز یا اشتراک‌گذاری، ما را در تولید محتوای بهتر یاری
+                  کنید.
+                </p>
+              </div>
+              <div
+                class="flex shrink-0 flex-wrap items-center justify-center gap-2.5"
+              >
+                <Button
+                  type="button"
+                  :icon="hasLiked ? 'pi pi-heart-fill' : 'pi pi-heart'"
+                  :label="
+                    (hasLiked ? 'ممنون از همراهی شما!' : 'بله، مفید بود') +
+                    ` (${likeCount})`
+                  "
+                  severity="secondary"
+                  :disabled="liking"
+                  class="!inline-flex !items-center !gap-2 !rounded-xl !px-4 !py-2 !text-xs !font-bold !shadow-2xs"
+                  :class="
+                    hasLiked
+                      ? '!border-nimoura-primary !bg-nimoura-primary !text-white'
+                      : '!border-nimoura-border/60 !bg-white !text-nimoura-text-700 hover:!border-nimoura-primary hover:!bg-nimoura-primary/5 hover:!text-nimoura-primary'
+                  "
+                  @click="toggleLike"
+                />
+
+                <Button
+                  type="button"
+                  icon="pi pi-share-alt"
+                  label="اشتراک با دوستان"
+                  severity="secondary"
+                  class="!inline-flex !items-center !gap-1.5 !rounded-xl !border-nimoura-border/60 !bg-white !px-4 !py-2 !text-xs !font-medium !text-nimoura-text-600 !shadow-2xs hover:!border-nimoura-primary hover:!bg-nimoura-base hover:!text-nimoura-primary"
+                  @click="copyArticleLink"
+                />
+              </div>
+            </div>
+          </article>
+
+          <!-- ۵. سوالات متداول انتهای مقاله (داخل ستون ۸ تایی تا سایدبار کنار آن ادامه یابد) -->
+          <MagazineArticleFaqAccordion
+            v-if="article.faqs && article.faqs.length > 0"
+            :faqs="article.faqs"
           />
 
-          <!-- برچسب‌های مقاله (Tags) -->
-          <div v-if="article.tags && article.tags.length > 0" class="mt-12 border-t border-nimoura-border/30 pt-6">
-            <span class="block text-xs font-bold text-nimoura-velvet mb-3 flex items-center gap-1.5">
-              <i class="pi pi-tags text-nimoura-primary text-xs" />
-              برچسب‌های این مقاله:
-            </span>
-            <div class="flex flex-wrap gap-2">
-              <NuxtLink
-                v-for="tag in article.tags"
-                :key="tag.id"
-                :to="`/magazine?tag=${tag.slug}`"
-                class="transition"
-              >
-                <Tag
-                  :value="`#${tag.name}`"
-                  severity="secondary"
-                  class="!rounded-full !border !border-nimoura-border/50 !bg-nimoura-base/60 !px-3.5 !py-1 !text-xs !font-normal !text-nimoura-text-600 hover:!border-nimoura-primary hover:!bg-nimoura-primary hover:!text-white"
-                />
-              </NuxtLink>
-            </div>
-          </div>
-
-          <!-- بازخورد و لایک انتهای مقاله -->
-          <div class="mt-8 rounded-2xl bg-nimoura-base/50 p-5 text-center border border-nimoura-border/30">
-            <p class="font-display text-sm font-bold text-nimoura-velvet mb-3">
-              آیا این مقاله برای شما مفید و آموزنده بود؟
-            </p>
-            <div class="flex justify-center items-center gap-3">
-              <Button
-                type="button"
-                :icon="hasLiked ? 'pi pi-heart-fill' : 'pi pi-heart'"
-                :label="(hasLiked ? 'ممنون از بازخورد شما!' : 'بله، مفید بود') + ' (' + likeCount + ')'"
-                severity="secondary"
-                class="!inline-flex !items-center !gap-2 !rounded-xl !px-4 !py-2 !text-xs !font-bold !shadow-xs"
-                :class="
-                  hasLiked
-                    ? '!border-nimoura-primary !bg-nimoura-primary !text-white'
-                    : '!border-nimoura-border/50 !bg-white !text-nimoura-text-700 hover:!border-nimoura-primary hover:!bg-nimoura-primary/5 hover:!text-nimoura-primary'
-                "
-                @click="toggleLike"
-              />
-
-              <Button
-                type="button"
-                icon="pi pi-share-alt"
-                label="اشتراک با دوستان"
-                severity="secondary"
-                class="!inline-flex !items-center !gap-1.5 !rounded-xl !border-nimoura-border/50 !bg-white !px-4 !py-2 !text-xs !font-normal !text-nimoura-text-600 !shadow-xs hover:!border-nimoura-primary hover:!bg-nimoura-base hover:!text-nimoura-primary"
-                @click="copyArticleLink"
-              />
-            </div>
-          </div>
-        </article>
+          <!-- ۶. بخش دیدگاه‌ها و نظرات (داخل ستون ۸ تایی تا سایدبار تا انتهای نظرات بیاید) -->
+          <MagazineArticleComments
+            :article-id="article.id"
+            :comment-count="article.commentCount || 0"
+          />
+        </div>
       </div>
 
-      <!-- ============ اسلایدر محصولات معرفی‌شده در مقاله (پایین مقاله) ============ -->
+      <!-- ============ بخش‌های تمام‌عرض پایین صفحه ============ -->
+
+      <!-- اسلایدر محصولات معرفی‌شده در مقاله -->
       <section
         v-if="article.relatedProductIds && article.relatedProductIds.length > 0"
-        class="mt-16 rounded-3xl bg-white border border-nimoura-border/40 p-6 sm:p-8 shadow-xs"
+        class="mt-14 rounded-3xl border border-nimoura-border/40 bg-white py-5 shadow-xs"
       >
         <UtilsProductSlider
           title="محصولات معرفی‌شده در این مقاله"
@@ -523,29 +736,23 @@ function formatDate(dateStr?: string) {
         />
       </section>
 
-      <!-- ============ سوالات متداول انتهای مقاله (FAQ Accordion) ============ -->
-      <MagazineArticleFaqAccordion
-        v-if="article.faqs && article.faqs.length > 0"
-        :faqs="article.faqs"
-      />
-
-      <!-- ============ بخش دیدگاه‌ها و نظرات ============ -->
-      <MagazineArticleComments
-        :article-id="article.id"
-        :comment-count="article.commentCount || 0"
-      />
-
-      <!-- ============ مقالات مرتبط (پیشنهادی) ============ -->
-      <section v-if="relatedArticles.length > 0" class="mt-16">
+      <!-- مقالات مرتبط (پیشنهادی) -->
+      <section v-if="relatedArticles.length > 0" class="mt-14">
         <div class="mb-6 flex items-center justify-between">
           <div class="flex items-center gap-3">
             <span class="h-6 w-1 rounded-full bg-nimoura-primary" />
-            <h3 class="font-display text-xl sm:text-2xl font-bold text-nimoura-velvet">
+            <h3
+              class=" text-xl font-bold text-nimoura-velvet sm:text-2xl"
+            >
               شاید این مقالات را هم دوست داشته باشید
             </h3>
           </div>
-          <NuxtLink to="/magazine" class="text-xs font-bold text-nimoura-primary hover:underline">
-            مشاهده همه مطالب
+          <NuxtLink
+            to="/magazine"
+            class="inline-flex items-center gap-1 text-xs font-bold text-nimoura-primary transition hover:gap-2"
+          >
+            <span>مشاهده همه مطالب</span>
+            <i class="pi pi-arrow-left !text-[10px]" />
           </NuxtLink>
         </div>
 

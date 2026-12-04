@@ -11,7 +11,7 @@
     <!-- ══ ۲. شوکیس شبکه‌ای دسته‌بندی‌های برگزیده (Grid Variant) ══ -->
     <CategoriesShowcase
       config-key="home-grid"
-      title="دسته‌بندی‌های"
+      title="دسته بندی های"
       highlight="برگزیده"
       subtitle="محصولات تخصصی زیبایی، مراقبت و سلامت پوست و مو"
       variant="grid"

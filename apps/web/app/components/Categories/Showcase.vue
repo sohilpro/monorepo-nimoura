@@ -399,7 +399,7 @@ const { data: configData } = props.configKey
 
 const config = computed<any>(() => configData.value);
 
-const effectiveTitle = computed(() => config.value?.title ?? props.title);
+const effectiveTitle = computed(() => props.title);
 const effectiveHighlight = computed(() => config.value?.highlight ?? props.highlight);
 const effectiveSubtitle = computed(() => config.value?.subtitle ?? props.subtitle);
 const effectiveBadgeText = computed(() => config.value?.badgeText ?? props.badgeText);

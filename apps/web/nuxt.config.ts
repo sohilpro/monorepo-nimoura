@@ -171,9 +171,9 @@ export default defineNuxtConfig({
       upstream: process.env.NUXT_UPLOADS_UPSTREAM || "",
     },
 
-    // apiBase: "https://api.nimoura.ir/api/v1",
-    apiBase:
-      process.env.NUXT_PUBLIC_API_BASE || "https://api.nimoura.ir/api/v1",
+    apiBase: "https://api.nimoura.ir/api/v1",
+    // apiBase:
+    //   process.env.NUXT_PUBLIC_API_BASE || "https://api.nimoura.ir/api/v1",
     public: {
       baseURL: "https://nimoura.ir",
       shop3dMode: "off", // off | admin | percent | all
@@ -228,8 +228,6 @@ export default defineNuxtConfig({
       "/cart/**",
       "/auth",
       "/auth/**",
-      "/register",
-      "/register/**",
       "/payment",
       "/payment/**",
       "/api/**",
@@ -350,8 +348,6 @@ export default defineNuxtConfig({
       ssr: false,
       headers: { "X-Robots-Tag": "noindex, nofollow" },
     },
-    "/register": { redirect: { to: "/auth", statusCode: 301 } },
-    "/register/**": { redirect: { to: "/auth", statusCode: 301 } },
     "/payment/**": {
       ssr: false,
       headers: { "X-Robots-Tag": "noindex, nofollow" },

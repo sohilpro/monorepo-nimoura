@@ -22,7 +22,7 @@
 
         <div class="space-y-0.5 sm:space-y-1">
           <h3
-            class="text-lg sm:text-xl lg:text-2xl font-modam font-medium leading-snug text-nimoura-text-700"
+            class="text-lg sm:text-xl lg:text-2xl font-bold font-modam leading-snug text-nimoura-text-700"
           >
             {{ title }}
             <span class="text-nimoura-primary">{{ subTitle }}</span>

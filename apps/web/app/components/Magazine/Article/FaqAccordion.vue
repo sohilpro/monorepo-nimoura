@@ -56,7 +56,7 @@ useSchemaOrg([
         >
           <span class="flex items-center gap-3">
             <span
-              class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-xs"
+              class="flex h-6 w-6 shrink-0 font-modam items-center justify-center rounded-full text-xs"
               :class="activeIndexes.includes(idx) ? 'bg-nimoura-primary !text-white' : 'bg-nimoura-base text-nimoura-text-500'"
             >
               {{ idx + 1 }}

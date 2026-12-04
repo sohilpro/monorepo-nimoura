@@ -66,6 +66,9 @@
                 <NuxtLink to="/">صفحه اصلی</NuxtLink>
               </li>
               <li>
+                <NuxtLink to="/magazine">مجله زیبایی</NuxtLink>
+              </li>
+              <li>
                 <NuxtLink to="/about-us">درباره ما </NuxtLink>
               </li>
               <li>

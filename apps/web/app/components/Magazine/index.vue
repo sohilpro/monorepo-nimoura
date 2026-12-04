@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import Skeleton from "primevue/skeleton";
+import Tag from "primevue/tag";
+import Select from "primevue/select";
+import Button from "primevue/button";
 import type { Article } from "~~/server/types/magazine";
 
 useHead({
@@ -33,12 +37,12 @@ watch(
 const activeCategorySlug = computed(() => (route.query.category as string) || "");
 const activeTagSlug = computed(() => (route.query.tag as string) || "");
 const activeSort = ref<"latest" | "popular" | "most_liked">(
-  (route.query.sort as any) || "latest"
+  (route.query.sort as any) || "latest",
 );
 const sortOptions = [
   { label: "جدیدترین مقالات", value: "latest" },
   { label: "پربازدیدترین‌ها", value: "popular" },
-  { label: "محبوبترین‌ها (بیشترین لایک)", value: "most_liked" },
+  { label: "محبوب‌ترین‌ها (بیشترین لایک)", value: "most_liked" },
 ];
 
 function onSortChange(value: string) {
@@ -138,7 +142,7 @@ function formatDate(date?: string) {
 </script>
 
 <template>
-  <div class="bg-nimoura-base min-h-screen">
+  <div class="min-h-screen bg-nimoura-base" dir="rtl">
     <!-- ============ بنر جایگاه مجله ============ -->
     <BannersSlot
       position-key="magazine-top"
@@ -147,19 +151,41 @@ function formatDate(date?: string) {
       :contained="false"
     />
 
-    <div class="mx-auto max-w-6xl px-5 sm:px-8 py-8">
+    <div class="mx-auto max-w-6xl px-5 py-8 sm:px-8">
       <!-- ============ هیرو: مقاله ویژه (کاور) ============ -->
       <section v-if="!searchQuery && !activeCategorySlug && !activeTagSlug" class="mb-14">
-        <div v-if="heroPending" class="w-full">
-          <PSkeleton height="440px" class="!rounded-3xl" />
+        <!-- اسکلتون استاندارد هیرو (هم‌اندازه با نسبت تصویر واقعی) -->
+        <div
+          v-if="heroPending"
+          class="relative overflow-hidden rounded-3xl border border-nimoura-text-100/80 bg-white shadow-xs"
+        >
+          <div class="aspect-[16/10] w-full sm:aspect-[21/9]">
+            <Skeleton width="100%" height="100%" class="!rounded-none" />
+          </div>
+
+          <!-- شبیه‌سازی لایه متن روی تصویر کاور -->
+          <div class="absolute inset-x-0 bottom-0 flex flex-col justify-end bg-gradient-to-t from-white/90 via-white/60 to-transparent p-6 sm:p-12">
+            <div class="mb-3 flex items-center gap-2">
+              <Skeleton width="7.5rem" height="1.6rem" borderRadius="9999px" />
+              <Skeleton width="5rem" height="1.6rem" borderRadius="9999px" />
+            </div>
+            <Skeleton width="75%" height="2.25rem" class="mb-2 !rounded-xl" />
+            <Skeleton width="55%" height="1.25rem" class="mb-4 !rounded-lg" />
+            <div class="flex items-center gap-4">
+              <Skeleton width="6rem" height="0.9rem" class="!rounded-md" />
+              <Skeleton width="6rem" height="0.9rem" class="!rounded-md" />
+              <Skeleton width="5rem" height="0.9rem" class="!rounded-md" />
+            </div>
+          </div>
         </div>
 
+        <!-- محتوای اصلی هیرو -->
         <NuxtLink
           v-else-if="hero"
           :to="`/magazine/${hero.slug}`"
           class="group relative block overflow-hidden rounded-3xl border border-nimoura-border/40 shadow-sm transition-all hover:shadow-xl"
         >
-          <div class="aspect-[16/10] w-full sm:aspect-[21/9] bg-nimoura-velvet">
+          <div class="aspect-[16/10] w-full bg-nimoura-velvet sm:aspect-[21/9]">
             <img
               v-if="hero.coverImage"
               :src="formatImageUrl(hero.coverImage)"
@@ -171,8 +197,8 @@ function formatDate(date?: string) {
 
           <div class="absolute inset-0 bg-gradient-to-t from-nimoura-velvet/95 via-nimoura-velvet/40 to-transparent" />
 
-          <div class="absolute inset-x-0 bottom-0 p-6 sm:p-12 text-white">
-            <div class="flex items-center gap-2 mb-3">
+          <div class="absolute inset-x-0 bottom-0 p-6 text-white sm:p-12">
+            <div class="mb-3 flex items-center gap-2">
               <Tag
                 value="مقاله ویژه سردبیر"
                 icon="pi pi-sparkles"
@@ -185,16 +211,16 @@ function formatDate(date?: string) {
               />
             </div>
 
-            <h2 class="max-w-3xl font-modam text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight text-white group-hover:text-nimoura-accent transition-colors">
+            <h2 class="max-w-3xl font-modam text-2xl font-bold leading-tight text-white transition-colors group-hover:text-nimoura-accent sm:text-4xl lg:text-5xl">
               {{ hero.title }}
             </h2>
 
-            <p class="mt-3 max-w-2xl text-xs sm:text-base leading-relaxed text-white/85 line-clamp-2">
+            <p class="mt-3 line-clamp-2 max-w-2xl text-xs leading-relaxed text-white/85 sm:text-base">
               {{ hero.summary }}
             </p>
 
             <div class="mt-5 flex flex-wrap items-center gap-4 text-xs text-white/70">
-              <span v-if="hero.author?.name" class="font-medium text-white flex items-center gap-1.5">
+              <span v-if="hero.author?.name" class="flex items-center gap-1.5 font-medium text-white">
                 <i class="pi pi-user text-xs text-nimoura-accent" />
                 {{ hero.author.name }}
               </span>
@@ -215,21 +241,57 @@ function formatDate(date?: string) {
         <div class="mb-6 flex items-center justify-between">
           <div class="flex items-center gap-3">
             <span class="h-6 w-1 rounded-full bg-nimoura-primary" />
-            <h2 class="font-modam text-xl sm:text-2xl font-bold text-nimoura-velvet">
+            <h2 class="font-modam text-xl font-bold text-nimoura-velvet sm:text-2xl">
               پیشنهاد سردبیر
             </h2>
           </div>
           <span class="text-xs text-nimoura-text-400">برترین گزیده‌های هفتگی</span>
         </div>
 
+        <!-- اسکلتون پیشنهاد سردبیر -->
         <div v-if="picksPending" class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          <PSkeleton height="320px" class="!rounded-2xl lg:col-span-2" />
-          <div class="space-y-4">
-            <PSkeleton height="95px" class="!rounded-xl" />
-            <PSkeleton height="95px" class="!rounded-xl" />
+          <!-- اسکلتون کارت بزرگ سمت راست -->
+          <div class="flex flex-col overflow-hidden rounded-2xl border border-nimoura-text-100/80 bg-white lg:col-span-2">
+            <div class="relative aspect-[16/10] w-full">
+              <Skeleton width="100%" height="100%" class="!rounded-none" />
+            </div>
+            <div class="flex flex-1 flex-col justify-between gap-4 p-5 sm:p-6">
+              <div class="space-y-2.5">
+                <Skeleton width="80%" height="1.5rem" class="!rounded-lg" />
+                <Skeleton width="100%" height="0.9rem" class="!rounded-md" />
+                <Skeleton width="65%" height="0.9rem" class="!rounded-md" />
+              </div>
+              <div class="flex items-center justify-between border-t border-nimoura-text-100/80 pt-3.5">
+                <Skeleton width="8rem" height="0.85rem" class="!rounded-md" />
+                <Skeleton width="4.5rem" height="0.85rem" class="!rounded-md" />
+              </div>
+            </div>
+          </div>
+
+          <!-- اسکلتون ستون کناری (کارت‌های افقی کوچک) -->
+          <div class="flex flex-col gap-4">
+            <div
+              v-for="i in 2"
+              :key="i"
+              class="flex gap-3.5 rounded-2xl border border-nimoura-border/40 bg-white p-3.5 shadow-2xs"
+            >
+              <Skeleton width="6rem" height="5rem" class="shrink-0 !rounded-xl" />
+              <div class="flex flex-1 flex-col justify-between py-0.5">
+                <div class="space-y-2">
+                  <Skeleton width="4rem" height="0.7rem" class="!rounded-sm" />
+                  <Skeleton width="95%" height="0.95rem" class="!rounded-md" />
+                  <Skeleton width="65%" height="0.95rem" class="!rounded-md" />
+                </div>
+                <div class="mt-2 flex items-center gap-2">
+                  <Skeleton width="3.5rem" height="0.7rem" class="!rounded-sm" />
+                  <Skeleton width="4rem" height="0.7rem" class="!rounded-sm" />
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
+        <!-- محتوای اصلی پیشنهاد سردبیر -->
         <div v-else class="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <!-- کارت بزرگتر سمت راست -->
           <div v-if="picks[0]" class="lg:col-span-2">
@@ -242,7 +304,7 @@ function formatDate(date?: string) {
               v-for="p in picks.slice(1)"
               :key="p.id"
               :to="`/magazine/${p.slug}`"
-              class="group flex gap-3.5 rounded-2xl bg-white p-3.5 border border-nimoura-border/40 shadow-xs hover:shadow-md transition"
+              class="group flex gap-3.5 rounded-2xl border border-nimoura-border/40 bg-white p-3.5 shadow-xs transition hover:shadow-md"
             >
               <div class="h-20 w-24 shrink-0 overflow-hidden rounded-xl bg-nimoura-accent/15">
                 <img
@@ -252,14 +314,14 @@ function formatDate(date?: string) {
                   class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                 />
               </div>
-              <div class="min-w-0 flex flex-col justify-between py-0.5">
+              <div class="flex min-w-0 flex-col justify-between py-0.5">
                 <div>
                   <span class="text-[11px] font-bold text-nimoura-primary">{{ p.category?.name }}</span>
-                  <h3 class="mt-1 line-clamp-2 text-xs sm:text-sm font-bold text-nimoura-velvet group-hover:text-nimoura-primary transition-colors leading-snug">
+                  <h3 class="mt-1 line-clamp-2 text-xs font-bold leading-snug text-nimoura-velvet transition-colors group-hover:text-nimoura-primary sm:text-sm">
                     {{ p.title }}
                   </h3>
                 </div>
-                <div class="flex items-center gap-2 text-[11px] text-nimoura-text-400 mt-2">
+                <div class="mt-2 flex items-center gap-2 text-[11px] text-nimoura-text-400">
                   <span>{{ p.readingTime || 3 }} دقیقه</span>
                   <span>·</span>
                   <span>{{ formatDate(p.publishedAt) }}</span>
@@ -275,10 +337,22 @@ function formatDate(date?: string) {
         <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div class="flex items-center gap-3">
             <span class="h-6 w-1 rounded-full bg-nimoura-primary" />
-            <h2 class="font-modam text-xl sm:text-2xl font-bold text-nimoura-velvet">
-              {{ searchQuery ? `نتایج جستجو برای: «${searchQuery}»` : activeCategorySlug ? `مطالب دسته‌بندی` : 'تازه‌ترین مطالب' }}
+            <h2 class="font-modam text-xl font-bold text-nimoura-velvet sm:text-2xl">
+              {{
+                searchQuery
+                  ? `نتایج جستجو برای: «${searchQuery}»`
+                  : activeCategorySlug
+                    ? `مطالب دسته‌بندی`
+                    : "تازه‌ترین مطالب"
+              }}
             </h2>
-            <span v-if="articleMeta" class="text-xs text-nimoura-text-400">
+            <Skeleton
+              v-if="gridPending && !articleMeta"
+              width="3.5rem"
+              height="1rem"
+              class="!rounded-md"
+            />
+            <span v-else-if="articleMeta" class="text-xs text-nimoura-text-400">
               ({{ articleMeta.totalItems }} مقاله)
             </span>
           </div>
@@ -291,7 +365,7 @@ function formatDate(date?: string) {
               :options="sortOptions"
               option-label="label"
               option-value="value"
-              aria-label="مرتبسازی مقالات"
+              aria-label="مرتب‌سازی مقالات"
               class="!w-48 !rounded-xl !text-xs"
               :pt="{
                 root: { class: '!rounded-xl !border-nimoura-border/50 !bg-white !shadow-xs' },
@@ -299,7 +373,8 @@ function formatDate(date?: string) {
                 label: { class: '!px-3 !py-1.5 !text-xs !font-medium !text-nimoura-text-700' },
                 list: { class: '!rounded-xl !border !border-nimoura-text-100 !bg-white !p-1' },
                 option: {
-                  class: '!rounded-lg !px-3 !py-2 !text-xs !text-nimoura-text-700 data-[p-focused=true]:!bg-nimoura-primary/10 data-[p-selected=true]:!bg-nimoura-primary/10 data-[p-selected=true]:!font-bold data-[p-selected=true]:!text-nimoura-primary',
+                  class:
+                    '!rounded-lg !px-3 !py-2 !text-xs !text-nimoura-text-700 data-[p-focused=true]:!bg-nimoura-primary/10 data-[p-selected=true]:!bg-nimoura-primary/10 data-[p-selected=true]:!font-bold data-[p-selected=true]:!text-nimoura-primary',
                 },
               }"
               @update:model-value="onSortChange"
@@ -327,8 +402,6 @@ function formatDate(date?: string) {
           @page-change="onGridPageChange"
         />
       </section>
-
     </div>
   </div>
 </template>
-

@@ -142,7 +142,7 @@ const cartCount = computed(() => Number((cart as any)?.totalCount ?? 0));
               <h1
                 class="font-modam text-4xl leading-none font-black tracking-tight text-nimoura-velvet sm:text-5xl lg:text-6xl"
               >
-                نیمورا<span class="text-nimoura-primary">مگ</span>
+                نیمورا <span class="text-nimoura-primary">مگ</span>
               </h1>
             </NuxtLink>
 
@@ -207,7 +207,7 @@ const cartCount = computed(() => Number((cart as any)?.totalCount ?? 0));
                 </p>
               </div>
               <i
-                class="pi pi-arrow-left hidden text-xs text-nimoura-primary transition group-hover:-translate-x-1 sm:block"
+                class="pi pi-arrow-left hidden text-xs! text-nimoura-primary transition group-hover:-translate-x-1 sm:block"
               />
             </NuxtLink>
           </div>

@@ -88,7 +88,9 @@
               name="image"
               :multiple="false"
               ownerType="category_image"
-              v-model="form.image"
+              :ownerId="categoryId || 'temp'"
+              :model-value="form.image || null"
+              @update:model-value="(val) => (form.image = toImageUrl(val))"
               :existing="form.image ? [{ url: form.image }] : []"
               @remove-existing="form.image = ''"
             />
@@ -118,7 +120,9 @@
               name="icon"
               :multiple="false"
               ownerType="category_icon"
-              v-model="form.icon"
+              :ownerId="categoryId || 'temp'"
+              :model-value="form.icon || null"
+              @update:model-value="(val) => (form.icon = toImageUrl(val))"
               :existing="form.icon ? [{ url: form.icon }] : []"
               @remove-existing="form.icon = ''"
             />
@@ -216,6 +220,16 @@ const {
   fetchParentOptions,
 } = useAdminProductCategories();
 
+function toImageUrl(value: unknown): string {
+  if (typeof value === 'string') return value.trim();
+  if (value && typeof value === 'object') {
+    const candidate = value as { url?: unknown; publicUrl?: unknown };
+    if (typeof candidate.url === 'string') return candidate.url.trim();
+    if (typeof candidate.publicUrl === 'string') return candidate.publicUrl.trim();
+  }
+  return '';
+}
+
 const form = reactive({
   name: '',
   slug: '',
@@ -302,8 +316,8 @@ async function submitForm() {
     name: form.name.trim(),
     slug: form.slug?.trim() ? createSlug(form.slug) : undefined,
     parentId: form.parentId ? Number(form.parentId) : null,
-    image: form.image?.trim() || null,
-    icon: form.icon?.trim() || null,
+    image: toImageUrl(form.image) || null,
+    icon: toImageUrl(form.icon) || null,
     badge: form.badge?.trim() || null,
     showInShowcase: Boolean(form.showInShowcase),
     sortOrder: Number(form.sortOrder) || 0,

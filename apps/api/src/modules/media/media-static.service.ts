@@ -570,8 +570,18 @@ export class MediaStaticService {
       );
     }
     if (mime === 'image/svg+xml') {
-      const head = buffer.subarray(0, 256).toString('utf8').trimStart();
-      return head.startsWith('<svg') || head.startsWith('<?xml');
+      const head = buffer
+        .subarray(0, 1024)
+        .toString('utf8')
+        .replace(/^\uFEFF/, '')
+        .trimStart()
+        .toLowerCase();
+      return (
+        head.startsWith('<svg') ||
+        head.startsWith('<?xml') ||
+        head.startsWith('<!doctype svg') ||
+        (head.startsWith('<!--') && head.includes('<svg'))
+      );
     }
     return true;
   }

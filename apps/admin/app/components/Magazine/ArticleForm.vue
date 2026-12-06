@@ -164,6 +164,16 @@ function handleSubmit() {
   });
 }
 
+function toImageUrl(value: unknown): string {
+  if (typeof value === "string") return value.trim();
+  if (value && typeof value === "object") {
+    const candidate = value as { url?: unknown; publicUrl?: unknown };
+    if (typeof candidate.url === "string") return candidate.url.trim();
+    if (typeof candidate.publicUrl === "string") return candidate.publicUrl.trim();
+  }
+  return "";
+}
+
 function onRemoveCover() {
   form.coverImage = "";
 }
@@ -441,12 +451,9 @@ const authorsList = computed(() => {
           name="coverImage"
           :multiple="false"
           ownerType="magazine_cover"
+          :ownerId="props.initial?.id || 'temp'"
           :model-value="form.coverImage || null"
-          @update:model-value="
-            (val) =>
-              (form.coverImage =
-                typeof val === 'string' ? val : (val?.[0] ?? ''))
-          "
+          @update:model-value="(val) => (form.coverImage = toImageUrl(val))"
           :existing="form.coverImage ? [{ url: form.coverImage }] : []"
           @remove-existing="onRemoveCover"
         />

@@ -10,7 +10,6 @@ const { data: authors, pending, refresh } = useAdminAuthorsList();
 const dialogVisible = ref(false);
 const editingId = ref<string | null>(null);
 const submitting = ref(false);
-const uploadingAvatar = ref(false);
 
 const form = reactive<AuthorFormPayload>({
   name: '',
@@ -21,6 +20,16 @@ const form = reactive<AuthorFormPayload>({
   socialLinks: { instagram: '', telegram: '' },
 });
 
+function toImageUrl(value: unknown): string {
+  if (typeof value === 'string') return value.trim();
+  if (value && typeof value === 'object') {
+    const candidate = value as { url?: unknown; publicUrl?: unknown };
+    if (typeof candidate.url === 'string') return candidate.url.trim();
+    if (typeof candidate.publicUrl === 'string') return candidate.publicUrl.trim();
+  }
+  return '';
+}
+
 function openCreate() {
   editingId.value = null;
   Object.assign(form, { name: '', avatar: '', jobTitle: '', bio: '', isActive: true, socialLinks: { instagram: '', telegram: '' } });
@@ -28,7 +37,7 @@ function openCreate() {
 }
 
 function openEdit(author: Author) {
-  editingId.value = author.id;
+  editingId.value = String(author.id);
   Object.assign(form, {
     name: author.name,
     avatar: author.avatar ?? '',
@@ -38,22 +47,6 @@ function openEdit(author: Author) {
     socialLinks: { instagram: author.socialLinks?.instagram ?? '', telegram: author.socialLinks?.telegram ?? '' },
   });
   dialogVisible.value = true;
-}
-
-async function onAvatarSelected(e: Event) {
-  const file = (e.target as HTMLInputElement).files?.[0];
-  if (!file) return;
-  uploadingAvatar.value = true;
-  try {
-    const formData = new FormData();
-    formData.append('file', file);
-    const res = await $fetch<{ url: string }>('/api/admin/upload', { method: 'POST', body: formData });
-    form.avatar = res.url;
-  } catch {
-    toast.add({ severity: 'error', summary: 'آپلود تصویر ناموفق بود', life: 3000 });
-  } finally {
-    uploadingAvatar.value = false;
-  }
 }
 
 async function handleSubmit() {
@@ -142,13 +135,18 @@ function confirmDelete(author: Author) {
 
     <Dialog v-model:visible="dialogVisible" modal :header="editingId ? 'ویرایش نویسنده' : 'نویسنده جدید'" class="w-full max-w-lg">
       <div class="space-y-4">
-        <div class="flex items-center gap-4">
-          <Avatar :image="form.avatar" :label="!form.avatar ? '?' : undefined" size="xlarge" shape="circle" />
-          <label class="cursor-pointer text-sm text-nimoura-primary hover:underline">
-            {{ uploadingAvatar ? 'در حال آپلود...' : 'انتخاب تصویر پروفایل' }}
-            <input type="file" accept="image/*" class="hidden" @change="onAvatarSelected" />
-          </label>
-        </div>
+        <UtilsFileUploader
+          v-if="dialogVisible"
+          label="تصویر پروفایل نویسنده"
+          name="avatar"
+          :multiple="false"
+          ownerType="magazine_author_avatar"
+          :ownerId="editingId || 'temp'"
+          :model-value="form.avatar || null"
+          @update:model-value="(val) => (form.avatar = toImageUrl(val))"
+          :existing="form.avatar ? [{ url: form.avatar }] : []"
+          @remove-existing="form.avatar = ''"
+        />
         <div>
           <label class="mb-1 block text-xs text-gray-500">نام و نام خانوادگی</label>
           <InputText v-model="form.name" class="w-full" />

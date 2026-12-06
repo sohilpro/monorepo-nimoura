@@ -12,6 +12,7 @@ export enum MediaOwnerType {
   EXPLORE_VIDEO = 'explore_video',
   MAGAZINE_COVER = 'magazine_cover',
   MAGAZINE_CONTENT_IMAGE = 'magazine_content_image', // عکس‌های بین متن مقاله
+  MAGAZINE_AUTHOR_AVATAR = 'magazine_author_avatar', // تصویر پروفایل نویسنده مجله
   ARTICLE_CONTENT = 'article_content', // نام مستعار برای سازگاری ادیتور متن
   BANNER = 'banner', // بنرهای سایت
   CATEGORY_IMAGE = 'category_image', // تصویر شاخص دسته‌بندی
@@ -32,6 +33,7 @@ export const MEDIA_OWNER_TYPE_TO_FTP_DIR: Record<MediaOwnerType, string> = {
   [MediaOwnerType.EXPLORE_VIDEO]: '/uploads/explore/videos',
   [MediaOwnerType.MAGAZINE_COVER]: '/uploads/magazine/covers',
   [MediaOwnerType.MAGAZINE_CONTENT_IMAGE]: '/uploads/magazine/content',
+  [MediaOwnerType.MAGAZINE_AUTHOR_AVATAR]: '/uploads/magazine/authors',
   [MediaOwnerType.ARTICLE_CONTENT]: '/uploads/magazine/content',
   [MediaOwnerType.BANNER]: '/uploads/banners',
   [MediaOwnerType.CATEGORY_IMAGE]: '/uploads/categories',
@@ -58,6 +60,11 @@ export const MEDIA_OWNER_TYPE_ALLOWED_MIME: Record<MediaOwnerType, string[]> = {
   ],
   [MediaOwnerType.MAGAZINE_COVER]: ['image/jpeg', 'image/png', 'image/webp'],
   [MediaOwnerType.MAGAZINE_CONTENT_IMAGE]: [
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+  ],
+  [MediaOwnerType.MAGAZINE_AUTHOR_AVATAR]: [
     'image/jpeg',
     'image/png',
     'image/webp',
@@ -104,6 +111,7 @@ export const MEDIA_OWNER_TYPE_MAX_SIZE: Record<MediaOwnerType, number> = {
   [MediaOwnerType.EXPLORE_VIDEO]: 200 * 1024 * 1024, // 200MB
   [MediaOwnerType.MAGAZINE_COVER]: 6 * 1024 * 1024, // 6MB
   [MediaOwnerType.MAGAZINE_CONTENT_IMAGE]: 6 * 1024 * 1024, // 6MB
+  [MediaOwnerType.MAGAZINE_AUTHOR_AVATAR]: 4 * 1024 * 1024, // 4MB
   [MediaOwnerType.ARTICLE_CONTENT]: 6 * 1024 * 1024, // 6MB
   [MediaOwnerType.BANNER]: 10 * 1024 * 1024, // 10MB
   [MediaOwnerType.CATEGORY_IMAGE]: 4 * 1024 * 1024, // 4MB
@@ -125,6 +133,7 @@ export const MEDIA_OWNER_TYPE_OPTIMIZABLE: Record<MediaOwnerType, boolean> = {
   [MediaOwnerType.EXPLORE_VIDEO]: false, // Sharp روی ویدیو کار نمی‌کند
   [MediaOwnerType.MAGAZINE_COVER]: true,
   [MediaOwnerType.MAGAZINE_CONTENT_IMAGE]: true,
+  [MediaOwnerType.MAGAZINE_AUTHOR_AVATAR]: true,
   [MediaOwnerType.ARTICLE_CONTENT]: true,
   [MediaOwnerType.BANNER]: true,
   [MediaOwnerType.CATEGORY_IMAGE]: true,
@@ -171,6 +180,11 @@ export const MEDIA_OWNER_TYPE_OPTIMIZE_OPTIONS: Record<
     maxWidth: 1400,
     maxHeight: 1400,
     quality: 78,
+  },
+  [MediaOwnerType.MAGAZINE_AUTHOR_AVATAR]: {
+    maxWidth: 400,
+    maxHeight: 400,
+    quality: 85,
   },
   [MediaOwnerType.ARTICLE_CONTENT]: {
     maxWidth: 1400,

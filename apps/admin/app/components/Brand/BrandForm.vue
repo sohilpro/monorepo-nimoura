@@ -55,7 +55,9 @@
               name="logo"
               :multiple="false"
               ownerType="brand_logo"
-              v-model="form.logo"
+              :ownerId="brandId || 'temp'"
+              :model-value="form.logo || null"
+              @update:model-value="(val) => (form.logo = toImageUrl(val))"
               :existing="existingLogoUrl ? [{ url: existingLogoUrl }] : []"
               @remove-existing="onRemoveOldLogo"
             />
@@ -106,6 +108,16 @@ const form = reactive({
 
 const existingLogoUrl = ref<string | null>(null);
 
+function toImageUrl(value: unknown): string | null {
+  if (typeof value === 'string') return value.trim() || null;
+  if (value && typeof value === 'object') {
+    const candidate = value as { url?: unknown; publicUrl?: unknown };
+    if (typeof candidate.url === 'string') return candidate.url.trim() || null;
+    if (typeof candidate.publicUrl === 'string') return candidate.publicUrl.trim() || null;
+  }
+  return null;
+}
+
 const suggestedSlug = computed(() => {
   if (form.slug?.trim()) {
     return createSlug(form.slug);
@@ -143,7 +155,7 @@ async function submitForm() {
   const payload: CreateBrandPayload = {
     name: form.name.trim(),
     slug: form.slug?.trim() ? createSlug(form.slug) : undefined,
-    logo: form.logo || existingLogoUrl.value || null,
+    logo: toImageUrl(form.logo) || existingLogoUrl.value || null,
     description: form.description?.trim() || undefined,
     subBrands: form.subBrands.filter((s) => typeof s === 'string' && s.trim()),
   };

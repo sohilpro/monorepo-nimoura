@@ -1,7 +1,7 @@
 <template>
   <img
     v-if="isImage"
-    :src="icon || undefined"
+    :src="formatImageUrl(icon) || undefined"
     :class="size"
     class="shrink-0 object-contain"
     alt=""

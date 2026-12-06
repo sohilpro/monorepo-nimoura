@@ -36,7 +36,7 @@ export default defineEventHandler(async (event) => {
   for (const part of fileParts) {
     formData.append(
       isMultiple ? 'files' : 'file',
-      new Blob([part.data], { type: part.type || 'application/octet-stream' }),
+      new Blob([new Uint8Array(part.data)], { type: part.type || 'application/octet-stream' }),
       part.filename || 'upload.webp',
     );
   }

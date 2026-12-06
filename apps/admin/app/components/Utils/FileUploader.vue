@@ -136,6 +136,17 @@ function itemKey(item: { id?: string | number; url: string }) {
   return String(item.id ?? item.url);
 }
 
+watch(
+  [() => props.existing, () => props.modelValue, () => props.ownerId],
+  ([existingVal, modelVal]) => {
+    const hasExisting = Array.isArray(existingVal) && existingVal.length > 0;
+    const hasModel = Array.isArray(modelVal) ? modelVal.length > 0 : Boolean(modelVal);
+    if (!hasExisting && !hasModel && removedExistingKeys.value.size > 0) {
+      removedExistingKeys.value = new Set();
+    }
+  },
+);
+
 const displayItems = computed(() => {
   const existingList = (props.existing || [])
     .filter((e) => !removedExistingKeys.value.has(itemKey(e)))
@@ -159,7 +170,7 @@ const displayItems = computed(() => {
   }
 
   // حالت تکی
-  if (props.modelValue) {
+  if (props.modelValue && !Array.isArray(props.modelValue)) {
     const normalized =
       typeof props.modelValue === 'string' ? { url: props.modelValue } : props.modelValue;
 
@@ -232,6 +243,13 @@ async function processSingleFile(file: File) {
 
     if (publicUrl) {
       const createdItem: MediaItem = { id: mediaId, url: publicUrl };
+
+      if (removedExistingKeys.value.size > 0) {
+        const next = new Set(removedExistingKeys.value);
+        next.delete(publicUrl);
+        if (mediaId !== undefined) next.delete(String(mediaId));
+        removedExistingKeys.value = next;
+      }
 
       if (props.multiple) {
         const currentArr = Array.isArray(props.modelValue) ? [...props.modelValue] : [];

@@ -90,7 +90,17 @@ export class ImageOptimizerService implements OnModuleInit {
   }
 
   private looksLikeSvg(buffer: Buffer): boolean {
-    const head = buffer.subarray(0, 512).toString('utf8').trim().toLowerCase();
-    return head.startsWith('<?xml') || head.startsWith('<svg');
+    const head = buffer
+      .subarray(0, 1024)
+      .toString('utf8')
+      .replace(/^\uFEFF/, '')
+      .trim()
+      .toLowerCase();
+    return (
+      head.startsWith('<?xml') ||
+      head.startsWith('<svg') ||
+      head.startsWith('<!doctype svg') ||
+      (head.startsWith('<!--') && head.includes('<svg'))
+    );
   }
 }

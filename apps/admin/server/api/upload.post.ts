@@ -23,7 +23,7 @@ export default defineEventHandler(async (event) => {
   const formData = new FormData();
   formData.append(
     'file',
-    new Blob([filePart.data], { type: filePart.type || 'application/octet-stream' }),
+    new Blob([new Uint8Array(filePart.data)], { type: filePart.type || 'application/octet-stream' }),
     filePart.filename || 'upload.webp',
   );
   formData.append('ownerType', ownerType);

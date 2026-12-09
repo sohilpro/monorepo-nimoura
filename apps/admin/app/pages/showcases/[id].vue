@@ -7,7 +7,7 @@
         { label: isNew ? 'ویترین جدید' : form.name, href: route.fullPath },
       ]"
       :title="isNew ? 'ایجاد ویترین جدید' : `ویرایش: ${form.name}`"
-      subtitle="تنظیم متنها، چیدمان و دستهبندیهای ویترین"
+      subtitle="تنظیم متن ها، چیدمان و دسته بندی های ویترین"
     />
 
     <form class="grid gap-5 lg:grid-cols-2" @submit.prevent="save">

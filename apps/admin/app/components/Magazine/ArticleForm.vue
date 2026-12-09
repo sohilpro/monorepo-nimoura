@@ -34,8 +34,11 @@ const form = reactive<ArticleFormPayload & { faqs: Array<{ question: string; ans
   categoryId: (props.initial?.category as any)?.id ?? null,
   tagIds: props.initial?.tags?.map((t: any) => t.id) ?? [],
   relatedProductIds: (props.initial?.relatedProductIds ?? []).map(String),
-  faqs: (props.initial as any)?.faqs
-    ? JSON.parse(JSON.stringify((props.initial as any).faqs))
+  faqs: Array.isArray((props.initial as any)?.faqs)
+    ? JSON.parse(JSON.stringify((props.initial as any).faqs)).map((f: any) => ({
+        question: f?.question ?? "",
+        answer: f?.answer ?? "",
+      }))
     : [],
   metaTitle: props.initial?.metaTitle ?? "",
   metaDescription: props.initial?.metaDescription ?? "",
@@ -141,9 +144,9 @@ function insertSliderIntoContent() {
 function validate(): boolean {
   Object.keys(errors).forEach((k) => delete errors[k]);
 
-  if (!form.title.trim()) errors.title = "عنوان الزامی است";
-  if (!form.summary.trim()) errors.summary = "خلاصه الزامی است";
-  if (form.summary.length > 500) errors.summary = "خلاصه حداکثر ۵۰۰ کاراکتر";
+  if (!(form.title ?? "").trim()) errors.title = "عنوان الزامی است";
+  if (!(form.summary ?? "").trim()) errors.summary = "خلاصه الزامی است";
+  if ((form.summary ?? "").length > 500) errors.summary = "خلاصه حداکثر ۵۰۰ کاراکتر";
   if (!form.content || form.content === "<p></p>")
     errors.content = "متن مقاله الزامی است";
   if (!form.categoryId) errors.categoryId = "انتخاب دسته‌بندی الزامی است";
@@ -155,9 +158,12 @@ function validate(): boolean {
 function handleSubmit() {
   if (!validate()) return;
   // تمیزکاری سوالات متداول خالی
-  const cleanFaqs = (form.faqs || []).filter(
-    (f) => f.question.trim() && f.answer.trim()
-  );
+  const cleanFaqs = (Array.isArray(form.faqs) ? form.faqs : [])
+    .filter((f) => Boolean(f?.question?.trim() && f?.answer?.trim()))
+    .map((f) => ({
+      question: f.question.trim(),
+      answer: f.answer.trim(),
+    }));
   emit("submit", {
     ...form,
     faqs: cleanFaqs,

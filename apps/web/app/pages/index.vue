@@ -9,15 +9,7 @@
     />
 
     <!-- ══ ۲. شوکیس شبکه‌ای دسته‌بندی‌های برگزیده (Grid Variant) ══ -->
-    <CategoriesShowcase
-      config-key="home-grid"
-      title="دسته بندی های"
-      highlight="برگزیده"
-      subtitle="محصولات تخصصی زیبایی، مراقبت و سلامت پوست و مو"
-      variant="grid"
-      badge-text="خرید بر اساس دسته‌بندی"
-      :limit="6"
-    />
+    <CategoriesShowcase config-key="home-grid" />
 
     <!-- ══ ۳. پیشنهادات شگفت‌انگیز با تایمر معکوس ══ -->
     <LazyMainAmazingSlider />
@@ -36,7 +28,7 @@
     <LazyUtilsProductSlider
       title="جدیدترین"
       sub-title="محصولات"
-      description="تازه‌ترین محصولات آرایشی و مراقبتی اضافه شده به نیمورا"
+      description="تازه‌ترین محصولات آرایشی و مراقبتی"
       endpoint="/api/products?sort=newest&limit=15"
       href="/products/newest"
     />
@@ -52,15 +44,7 @@
     />
 
     <!-- ══ ۸. کارت‌های شوکیس هیرو (Hero Cards Variant) ══ -->
-    <CategoriesShowcase
-      config-key="home-hero-cards"
-      title="لاین‌های ویژه"
-      highlight="نیمورا"
-      subtitle="دسترسی سریع به محبوب‌ترین مجموعه‌های تخصصی آرایشی و درمانی"
-      variant="hero-cards"
-      badge-text="کالکشن برگزیده"
-      :limit="3"
-    />
+    <CategoriesShowcase config-key="home-hero-cards" />
 
     <!-- ══ ۹. بنر ورود به مغازه سه‌بعدی نیمورا ══ -->
     <Shop3dEntry variant="hero" source="home" />
@@ -69,21 +53,13 @@
     <LazyUtilsProductSlider
       title="پرفروش‌ترین"
       sub-title="محصولات"
-      description="محبوب‌ترین و پرطرفدارترین انتخاب‌های خریداران"
+      description="محبوب‌ترین و پرطرفدارترین انتخاب‌ها"
       endpoint="/api/products?sort=popular&limit=15"
       href="/products/best-seller"
     />
 
     <!-- ══ ۱۱. شوکیس دایره‌ای روتین‌های محبوب (Circle Variant) ══ -->
-    <CategoriesShowcase
-      config-key="home-circle"
-      title="روتین‌های محبوب"
-      highlight="زیبایی و سلامت"
-      subtitle="محبوب‌ترین لاین‌ها برای مراقبت روزمره از پوست، مو و چهره"
-      variant="radial"
-      badge-text="پیشنهاد متخصصان"
-      :limit="6"
-    />
+    <CategoriesShowcase config-key="home-circle" />
 
     <!-- ══ ۱۲. بنرهای چهارتایی پایین صفحه (BannersSlot - Grid 4) ══ -->
     <BannersSlot
@@ -97,7 +73,7 @@
     <LazyUtilsProductSlider
       title="لوازم"
       sub-title="آرایشی"
-      description="زیبایی و درخشش طبیعی با محصولات برگزیده آرایشی"
+      description="زیبایی و درخشش طبیعی با محصولات آرایشی"
       :endpoint="categoryEndpoint('لوازم آرایشی', 1)"
       :href="categoryHref(1, 'لوازم آرایشی')"
     />
@@ -106,7 +82,7 @@
     <LazyUtilsProductSlider
       title="محصولات"
       sub-title="مراقبت پوستی"
-      description="محصولات تخصصی برای سلامت، آبرسانی و شادابی پوست"
+      description="محصولات تخصصی برای سلامت پوست"
       :endpoint="categoryEndpoint('مراقبت پوستی', 4)"
       :href="categoryHref(4, 'مراقبت پوستی')"
     />

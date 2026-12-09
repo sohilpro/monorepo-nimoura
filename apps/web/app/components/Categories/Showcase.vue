@@ -1,25 +1,27 @@
 <template>
   <section
+    v-if="loading || resolvedList.length"
     class="mx-auto w-full px-4 lg:container my-8 sm:my-10 lg:my-14"
-    aria-label="دسته‌بندی‌های برگزیده"
+    :aria-label="effectiveTitle || 'ویترین دسته‌بندی‌ها'"
   >
     <!-- ══ SECTION HEADER ══ -->
     <div
-      v-if="effectiveShowHeader"
+      v-if="effectiveShowHeader && (effectiveTitle || effectiveHighlight || effectiveSubtitle || effectiveBadgeText)"
       class="mb-6 flex flex-col items-start justify-between gap-3 sm:mb-8 sm:flex-row sm:items-end"
     >
       <div class="space-y-1 flex flex-col sm:space-y-1.5">
-        <div class="flex items-center gap-2">
+        <div v-if="effectiveBadgeText" class="flex items-center gap-2">
           <span
             class="inline-flex size-2 rounded-full bg-nimoura-primary animate-pulse"
             aria-hidden="true"
           />
           <span class="text-xs font-medium text-nimoura-primary tracking-wide">
-            {{ effectiveBadgeText || 'خرید هوشمند بر اساس دسته‌بندی' }}
+            {{ effectiveBadgeText }}
           </span>
         </div>
 
         <h2
+          v-if="effectiveTitle || effectiveHighlight"
           class="font-modam text-xl font-bold leading-tight text-nimoura-text-800 sm:text-2xl lg:text-3xl"
         >
           {{ effectiveTitle }}
@@ -119,7 +121,7 @@
         class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
       >
         <div
-          v-for="n in Math.min(limit, 3)"
+          v-for="n in Math.min(effectiveLimit, 3)"
           :key="`sk-hero-${n}`"
           class="h-44 rounded-3xl overflow-hidden"
         >
@@ -141,18 +143,24 @@
           :to="item.to"
           class="group relative flex flex-col items-center rounded-2xl border border-nimoura-text-100/80 bg-white p-2.5 text-center transition-all duration-300 hover:-translate-y-1 hover:border-nimoura-primary/40 hover:shadow-md sm:p-3.5"
         >
-          <!-- Image Box with Squircle & Ambient Glow -->
+          <!-- Image Box -->
           <div
-            class="relative mb-2.5 aspect-square w-full overflow-hidden rounded-xl bg-gradient-to-br transition-all duration-300 group-hover:shadow-sm"
-            :class="item.gradientClass"
+            class="relative mb-2.5 aspect-square w-full overflow-hidden rounded-xl bg-nimoura-base/60 transition-all duration-300 group-hover:shadow-sm"
           >
             <img
+              v-if="item.image"
               :src="formatImageUrl(item.image)"
               :alt="item.name"
               loading="lazy"
               decoding="async"
               class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-108"
             />
+            <div
+              v-else
+              class="flex h-full w-full items-center justify-center text-nimoura-text-300"
+            >
+              <i class="pi pi-image text-2xl" />
+            </div>
 
             <!-- Subtle Gradient Shine Overlay -->
             <div
@@ -197,16 +205,22 @@
           class="group flex w-36 shrink-0 snap-start flex-col items-center rounded-2xl border border-nimoura-text-100/90 bg-white p-3 text-center transition-all duration-300 hover:border-nimoura-primary/40 hover:shadow-md sm:w-40 sm:p-3.5"
         >
           <div
-            class="relative mb-2 aspect-square w-full overflow-hidden rounded-xl bg-gradient-to-br"
-            :class="item.gradientClass"
+            class="relative mb-2 aspect-square w-full overflow-hidden rounded-xl bg-nimoura-base/60"
           >
             <img
+              v-if="item.image"
               :src="formatImageUrl(item.image)"
               :alt="item.name"
               loading="lazy"
               decoding="async"
               class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-108"
             />
+            <div
+              v-else
+              class="flex h-full w-full items-center justify-center text-nimoura-text-300"
+            >
+              <i class="pi pi-image text-2xl" />
+            </div>
           </div>
 
           <h3
@@ -237,14 +251,21 @@
           <div
             class="relative size-18 rounded-full p-0.5 ring-2 ring-nimoura-text-200 transition-all duration-300 group-hover:ring-nimoura-primary sm:size-22"
           >
-            <div class="h-full w-full overflow-hidden rounded-full">
+            <div class="h-full w-full overflow-hidden rounded-full bg-nimoura-base/60">
               <img
+                v-if="item.image"
                 :src="formatImageUrl(item.image)"
                 :alt="item.name"
                 loading="lazy"
                 decoding="async"
                 class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
               />
+              <div
+                v-else
+                class="flex h-full w-full items-center justify-center text-nimoura-text-300"
+              >
+                <i class="pi pi-image text-xl" />
+              </div>
             </div>
           </div>
 
@@ -270,13 +291,20 @@
     <span
       class="block size-16 shrink-0 rounded-full bg-white p-1 shadow-md ring-2 ring-nimoura-text-200 transition-all duration-300 group-hover:-translate-y-1 group-hover:ring-nimoura-primary sm:size-20"
     >
-      <span class="block size-full overflow-hidden rounded-full">
+      <span class="block size-full overflow-hidden rounded-full bg-nimoura-base/60">
         <img
+          v-if="item.image"
           :src="formatImageUrl(item.image)"
           :alt="item.name"
           class="size-full object-cover transition-transform duration-500 group-hover:scale-110"
           loading="lazy"
         />
+        <span
+          v-else
+          class="flex size-full items-center justify-center text-nimoura-text-300"
+        >
+          <i class="pi pi-image text-xl" />
+        </span>
       </span>
     </span>
 
@@ -307,12 +335,19 @@
           class="group relative h-48 sm:h-56 overflow-hidden rounded-3xl border border-nimoura-text-100 shadow-sm transition-all duration-300 hover:shadow-lg"
         >
           <img
+            v-if="item.image"
             :src="formatImageUrl(item.image)"
             :alt="item.name"
             loading="lazy"
             decoding="async"
             class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-108"
           />
+          <div
+            v-else
+            class="flex h-full w-full items-center justify-center bg-nimoura-base/60 text-nimoura-text-300"
+          >
+            <i class="pi pi-image text-3xl" />
+          </div>
 
           <!-- Gradient Wash -->
           <div
@@ -346,7 +381,6 @@
 <script setup lang="ts">
 import { categoryHref } from '@nimoura/utils';
 import { useCategories } from '~/composables/useCategories';
-import { useCategoryVisuals } from '~/composables/useCategoryVisuals';
 
 export interface CustomCategoryShowcaseItem {
   id?: number | string;
@@ -373,9 +407,10 @@ const props = withDefaults(
     configKey?: string;
   }>(),
   {
-    title: 'دسته‌بندی‌های',
-    highlight: 'برگزیده',
-    subtitle: 'محبوب‌ترین لاین‌های زیبایی، مراقبت و سلامت پوست و مو',
+    title: '',
+    highlight: '',
+    subtitle: '',
+    badgeText: '',
     allLink: '',
     showHeader: true,
     variant: 'grid',
@@ -387,19 +422,17 @@ const props = withDefaults(
 
 const { categories, pending } = useCategories();
 
-// ── تنظیمات داینامیک از پنل ادمین ────────────────────────────────────────
-// اگر کلید ویترین داده شود، تمام متنها/آیتمها/چیدمان از بکند میآیند؛
-// در غیر اینصورت رفتار قبلی (props + دستهبندیها) حفظ میشود.
-const { data: configData } = props.configKey
+// ── تنظیمات داینامیک از API ────────────────────────────────────────────────
+const { data: configData, pending: configPending } = props.configKey
   ? useFetch<any>(`/api/showcase-configs/${encodeURIComponent(props.configKey)}`, {
       key: `showcase-config-${props.configKey}`,
       default: () => null,
     })
-  : { data: ref<any>(null) };
+  : { data: ref<any>(null), pending: ref(false) };
 
 const config = computed<any>(() => configData.value);
 
-const effectiveTitle = computed(() => props.title);
+const effectiveTitle = computed(() => config.value?.title ?? props.title);
 const effectiveHighlight = computed(() => config.value?.highlight ?? props.highlight);
 const effectiveSubtitle = computed(() => config.value?.subtitle ?? props.subtitle);
 const effectiveBadgeText = computed(() => config.value?.badgeText ?? props.badgeText);
@@ -426,7 +459,7 @@ function findCategoryById(id: number | string, list: any[] = categories.value ??
   return null;
 }
 
-/** آیتمهای تعریفشده در ادمین، با دادههای دستهبندی موجود pulsed میشوند */
+/** آیتمهای تعریفشده در API ویترین، همراه با دادههای دستهبندی واقعی */
 const configuredItems = computed(() => {
   const raw = config.value?.items;
   if (!Array.isArray(raw) || raw.length === 0) return null;
@@ -440,18 +473,13 @@ const configuredItems = computed(() => {
       const cat = item.categoryId ? findCategoryById(item.categoryId) : null;
       const name = item.name || cat?.name || '';
       const slug = item.slug || cat?.slug || '';
-      const visual = useCategoryVisuals(slug, name, {
-        image: item.image || cat?.image,
-        badge: item.badge || cat?.badge,
-      });
       return {
         id: item.id ?? cat?.id ?? idx,
         name,
         slug,
-        image: item.image || cat?.image || visual.meta.image,
-        badge: item.badge || cat?.badge || visual.meta.badge,
-        keywords: item.keywords || cat?.keywords || visual.meta.keywords,
-        gradientClass: visual.meta.gradientClass,
+        image: item.image || cat?.image || '',
+        badge: item.badge || cat?.badge || '',
+        keywords: item.keywords || '',
         to: item.link || categoryHref({ slug, name }, categories.value),
         role: item.role === 'center' ? 'center' : 'ring',
       };
@@ -464,18 +492,13 @@ const configuredCenter = computed(() => {
   const cat = raw.categoryId ? findCategoryById(raw.categoryId) : null;
   const name = raw.name || cat?.name || '';
   const slug = raw.slug || cat?.slug || '';
-  const visual = useCategoryVisuals(slug, name, {
-    image: raw.image || cat?.image,
-    badge: raw.badge || cat?.badge,
-  });
   return {
     id: raw.id ?? cat?.id ?? 'center',
     name,
     slug,
-    image: raw.image || cat?.image || visual.meta.image,
-    badge: raw.badge || cat?.badge || visual.meta.badge,
-    keywords: raw.keywords || visual.meta.keywords,
-    gradientClass: visual.meta.gradientClass,
+    image: raw.image || cat?.image || '',
+    badge: raw.badge || cat?.badge || '',
+    keywords: raw.keywords || '',
     to: raw.link || categoryHref({ slug, name }, categories.value),
   };
 });
@@ -494,131 +517,60 @@ const radialItems = computed(() => {
 
 const loading = computed(() => {
   if (props.items && props.items.length > 0) return false;
+  if (props.configKey && configPending.value) return true;
   return pending.value && (!categories.value || categories.value.length === 0);
 });
 
-// دسته‌بندی‌های پیش‌فرض و شاخص فروشگاه با لینک‌های دقیق و محتوای باکیفیت
-const FALLBACK_SHOWCASE_ITEMS = [
-  {
-    id: 1,
-    name: 'آرایش صورت و لب',
-    slug: 'lwzm-arishi',
-    keywords: 'رژ لب، کرم‌پودر، رژگونه',
-    badge: 'محبوب‌ترین',
-  },
-  {
-    id: 2,
-    name: 'آرایش چشم و مژه',
-    slug: 'arish-chshm',
-    keywords: 'ریمل، خط چشم، سایه',
-    badge: 'پرفروش',
-  },
-  {
-    id: 3,
-    name: 'مراقبت از پوست',
-    slug: 'mrghbt-pwsti',
-    keywords: 'آبرسان، ضد آفتاب، سرم',
-    badge: 'روتین پوستی',
-  },
-  {
-    id: 4,
-    name: 'مراقبت و سلامت مو',
-    slug: 'mrghbt-w-zibii-mw',
-    keywords: 'شامپو تخصصی، ماسک مو',
-    badge: 'تقویت و ترمیم',
-  },
-  {
-    id: 5,
-    name: 'مراقبت شخصی و بدن',
-    slug: 'mrghbt-shkhsi',
-    keywords: 'ضد تعریق، لوسیون، بهداشت',
-    badge: 'بهداشت روزانه',
-  },
-  {
-    id: 6,
-    name: 'عطر و ادکلن',
-    slug: 'bhdshti-aatr-w-spri',
-    keywords: 'ادوپرفیوم، بادی اسپلش، میست',
-    badge: 'رایحه ماندگار',
-  },
-];
-
 const resolvedList = computed(() => {
-  // ۰. تنظیمات ادمین بالاترین اولویت را دارند
+  // ۰. اگر کلید ویترین مشخص شده و در API وجود ندارد (یا غیرفعال است)، چیزی نمایش نده
+  if (props.configKey && !config.value) {
+    return [];
+  }
+
+  // ۱. آیتمهای تنظیمشده در ویترین از API
   if (configuredItems.value) {
     return effectiveVariant.value === 'radial'
       ? ringItems.value
       : configuredItems.value;
   }
 
-  // ۱. اگر آیتم‌های دستی پاس داده شده باشند
+  // ۲. اگر آیتم‌های دستی پاس داده شده باشند
   if (props.items && props.items.length > 0) {
-    return props.items.slice(0, effectiveLimit.value).map((item, idx) => {
-      const visual = useCategoryVisuals(item.slug, item.name, {
-        image: item.image,
-        badge: item.badge,
-      });
-      return {
-        id: item.id ?? idx,
-        name: item.name,
-        slug: item.slug,
-        image: item.image || visual.meta.image,
-        badge: item.badge ?? visual.meta.badge,
-        keywords: item.keywords ?? visual.meta.keywords,
-        gradientClass: visual.meta.gradientClass,
-        to:
-          item.to ||
-          categoryHref(
-            { slug: item.slug, name: item.name },
-            categories.value,
-          ),
-      };
-    });
-  }
-
-  // ۲. در غیر این صورت، ترکیب دسته‌های داینامیک درخت با اطلاعات بصری غنی
-  const treeList = (categories.value ?? []) as any[];
-
-  if (treeList.length > 0) {
-    const showcaseCategories = treeList
-      .filter((cat) => cat.showInShowcase !== false)
-      .sort((a, b) => (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0));
-
-    const targetList = showcaseCategories.length > 0 ? showcaseCategories : treeList;
-
-    return targetList.slice(0, effectiveLimit.value).map((cat) => {
-      const visual = useCategoryVisuals(cat.slug, cat.name, {
-        image: cat.image,
-        badge: cat.badge,
-        icon: cat.icon,
-      });
-      return {
-        id: cat.id,
-        name: cat.name,
-        slug: cat.slug,
-        image: visual.meta.image,
-        badge: visual.meta.badge,
-        keywords: visual.meta.keywords,
-        gradientClass: visual.meta.gradientClass,
-        to: categoryHref(cat, categories.value),
-      };
-    });
-  }
-
-  // ۳. حالت Fallback در صورت خالی بودن دیتابیس
-  return FALLBACK_SHOWCASE_ITEMS.slice(0, effectiveLimit.value).map((item) => {
-    const visual = useCategoryVisuals(item.slug, item.name);
-    return {
-      id: item.id,
+    return props.items.slice(0, effectiveLimit.value).map((item, idx) => ({
+      id: item.id ?? idx,
       name: item.name,
       slug: item.slug,
-      image: visual.meta.image,
-      badge: item.badge ?? visual.meta.badge,
-      keywords: item.keywords ?? visual.meta.keywords,
-      gradientClass: visual.meta.gradientClass,
-      to: categoryHref({ slug: item.slug, name: item.name }, categories.value),
-    };
-  });
+      image: item.image || '',
+      badge: item.badge || '',
+      keywords: item.keywords || '',
+      to:
+        item.to ||
+        categoryHref(
+          { slug: item.slug, name: item.name },
+          categories.value,
+        ),
+    }));
+  }
+
+  // ۳. اگر ویترین فعال است ولی هنوز آیتم اختصاصی ندارد، از دسته‌بندی‌های واقعی API بخوان
+  const treeList = (categories.value ?? []) as any[];
+  if (treeList.length === 0) return [];
+
+  const showcaseCategories = treeList
+    .filter((cat) => cat.showInShowcase !== false)
+    .sort((a, b) => (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0));
+
+  const targetList = showcaseCategories.length > 0 ? showcaseCategories : treeList;
+
+  return targetList.slice(0, effectiveLimit.value).map((cat) => ({
+    id: cat.id,
+    name: cat.name,
+    slug: cat.slug,
+    image: cat.image || '',
+    badge: cat.badge || '',
+    keywords: '',
+    to: categoryHref(cat, categories.value),
+  }));
 });
 </script>
 

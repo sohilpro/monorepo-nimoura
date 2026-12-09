@@ -293,16 +293,16 @@ const rawMenuItems = [
   },
   {
     key: "showcases",
-    label: "ویترینهای دستهبندی",
+    label: "ویترین دسته بندی",
     icon: "pi pi-discord",
     items: [
-      { key: "showcases-all", label: "همه ویترینها", icon: "pi pi-list", route: "/showcases" },
+      { key: "showcases-all", label: "همه ویترین ها", icon: "pi pi-list", route: "/showcases" },
       { key: "showcases-new", label: "ویترین جدید", icon: "pi pi-plus-circle", route: "/showcases/new" },
     ],
   },
   {
     key: "media",
-    label: "مدیریت فایلها و رسانه",
+    label: "مدیریت فایل و رسانه",
     icon: "pi pi-folder-open",
     items: [
       { key: "media-all", label: "کتابخانه فایل‌ها (Uploads)", icon: "pi pi-images", route: "/media" },
